@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <link rel="icon" type="image/svg+xml" href="/vite.svg" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title id="page-title">AI Models Landing Page</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;700&family=Inter:wght@300;400;500;600;700&display=swap"
+    rel="stylesheet" />
+  <meta name="description" id="page-meta-desc"
+    content="Explore the latest artificial intelligence models and creative tools." />
+  <style>
+    /* Cloak until JS is ready to prevent FOUC */
+    body.unloaded #app {
+      opacity: 0;
+    }
+
+    #app {
+      transition: opacity 0.5s ease;
+    }
+  </style>
+</head>
+
+<body class="unloaded">
+  <div id="app">
+
+    <!-- Floating logo stays global for layering -->
+    <div id="floating-logo">
+      <img id="logo-img" src="/google-logo.svg" alt="AI Provider Logo" />
+    </div>
+
+    <div id="scroll-track">
+      <!-- Hero stays sticky at top while track scrolls -->
+      <section id="hero">
+        <div class="hero-bg"></div>
+        <div id="hero-ring"></div>
+
+        <div class="hero-text">
+          <h1 class="hero-title" id="hero-title">AI Models</h1>
+          <p class="hero-subtitle" id="hero-subtitle">Discover the full family of models – next-generation AI</p>
+        </div>
+
+        <div class="hero-footer-text" id="hero-footer">
+          <!-- Populated by JS -->
+        </div>
+      </section>
+
+    </div><!-- #scroll-track -->
+
+    <!-- ── MODELS SECTION: fixed panel, slides up over hero ── -->
+    <section id="models-section">
+      <!-- Bubbles container for description and decorative bubbles -->
+      <div id="bubbles-container">
+        <div class="bubble bubble-large">
+          <div class="bubble-content" id="bubble-main-content">
+            <img src="/gemini.svg" class="bubble-logo" id="bubble-logo" alt="Model Logo" />
+            <h3 class="bubble-title" id="bubble-title">Innovating Intelligence</h3>
+            <p class="hero-desc" id="hero-desc">Experience the next frontier of artificial intelligence. Designed to
+              inspire, create, and solve tomorrow's toughest challenges.</p>
+          </div>
+        </div>
+        <div class="bubble bubble-small bubble-1"></div>
+        <div class="bubble bubble-small bubble-2"></div>
+      </div>
+
+      <ul id="model-list">
+        <!-- Dynamically populated by JS based on AIConfig.models -->
+      </ul>
+    </section>
+
+    <!-- ── TIPS SECTION: slides over section 2 ── -->
+    <section id="tips-section">
+      <div id="tips-bg-red"></div>
+      <h2 id="tips-header">Tips for Prompts</h2>
+
+      <div class="tip-frames">
+        <!-- Top Left: Prompt -->
+        <div class="tip-frame tip-frame-tl">
+          <h4 class="frame-label">Prompt</h4>
+          <div class="frame-content" id="frame-prompt-text">
+            Prompt: Loading...
+          </div>
+        </div>
+
+        <!-- Top Right: Video -->
+        <div class="tip-frame tip-frame-tr">
+          <div class="frame-content frame-video-container">
+            <video id="tip-video" loop muted playsinline></video>
+            <button id="mute-toggle" aria-label="Toggle Sound">
+              <svg class="icon-mute" viewBox="0 0 24 24">
+                <path
+                  d="M16.5 12c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77zM3 9v6h4l5 5V4L7 9H3zm7-.17v6.34L7.83 13H5v-2h2.83L10 8.83z" />
+              </svg>
+              <svg class="icon-unmute" viewBox="0 0 24 24">
+                <path
+                  d="M3 9v6h4l5 5V4L7 9H3zm7-.17v6.34L7.83 13H5v-2h2.83L10 8.83zM16.5 12c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z" />
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Bottom Left: Chart -->
+        <div class="tip-frame tip-frame-bl">
+          <h4 class="frame-label">Dynamics & Energy <span class="badge-neutral">Neutral</span></h4>
+          <div class="frame-content chart-container">
+            <canvas id="tip-chart"></canvas>
+          </div>
+        </div>
+
+        <!-- Bottom Right: Info -->
+        <div class="tip-frame tip-frame-br">
+          <div class="frame-content" id="frame-info-text">
+            <h3>Loading Title</h3>
+            <p>Loading description...</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 4: Why choose? -->
+    <section id="benefits-section" class="scroll-section">
+      <h2 class="section-title">Why choose?</h2>
+      <div id="benefits-container" class="benefits-grid">
+        <!-- Cards injected from data.ts -->
+      </div>
+    </section>
+
+    <!-- ── SECTION 5: TECHNICAL SPECS ── -->
+    <section id="spec-section">
+      <div class="spec-layout">
+        <h2 class="section-title">Technical Specifications</h2>
+        <!-- Features & Table injected here -->
+        <div id="spec-content-area"></div>
+      </div>
+    </section>
+
+    <!-- ── EXPLORE SECTION ── -->
+    <section id="explore-section">
+      <h2 class="section-title">Explore our models</h2>
+      <div id="explore-filters" class="explore-filters">
+        <!-- Filter buttons injected from main.ts -->
+      </div>
+      <div id="explore-grid" class="explore-grid">
+        <!-- Dynamic content: 3x2 grid of tiles -->
+      </div>
+    </section>
+
+  </div><!-- #app -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script type="module" src="/src/main.ts"></script>
+</body>
+
+</html>
