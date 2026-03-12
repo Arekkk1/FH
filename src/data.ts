@@ -15,8 +15,8 @@ export interface TipVariation {
     headerCol: string;
     videoSrc?: string;
     imageSrc?: string;
-    codeSnippet?: string;
-    mediaType: 'video' | 'image' | 'code';
+    codeFiles?: { name: string, content: string }[]; // Support for multiple files
+    mediaType: 'video' | 'image' | 'code' | 'text';
 }
 
 export interface BenefitInfo {
@@ -27,8 +27,9 @@ export interface BenefitInfo {
 export interface ExploreModel {
     name: string;
     category: 'image' | 'video' | 'text' | 'audio';
-    provider: 'Google' | 'OpenAI' | 'Anthropic' | 'Bytedance' | 'xAI';
+    provider: 'Google' | 'OpenAI' | 'Anthropic' | 'Bytedance' | 'xAI' | 'Alibaba' | 'Kling' | 'Flux';
 }
+
 
 export interface ModelSpec {
     releaseDate: string;
@@ -44,7 +45,11 @@ export interface AIConfig {
     id: string;
     title: string;
     metaDescription: string;
-    description: string; // Long description for Section 5 (~40 words)
+    canonical: string;
+    ogTitle?: string;
+    ogDescription?: string;
+    description: string; // Long description for Section 5 Left (~100+ words)
+    specIntro: string; // Long description for Section 5 Right (~80+ words)
     logo: { src: string; alt: string };
     hero: {
         title: string;
@@ -54,190 +59,595 @@ export interface AIConfig {
     bubble: {
         logoSrc: string;
         title: string;
-        desc: string;
+        desc: string; // Long description for Section 2 (~50+ words)
     };
     models: ModelInfo[];
     tips: TipVariation[];
-    benefits: BenefitInfo[];
+    benefits: BenefitInfo[]; // Min 50 words each for SEO
     spec: ModelSpec;
     explore: ExploreModel[];
 }
 
 export const PAGES_DATA: Record<string, AIConfig> = {
-    'gpt-image-1.5': {
-        id: 'gpt-image-1.5',
-        title: 'GPT-Image 1.5 - Next-Gen Visual Editing',
-        metaDescription: 'GPT-Image 1.5 combines generative power with pixel-perfect control for professional designers.',
-        description: 'GPT-Image 1.5 is OpenAI\'s specialized model for professional visual workflows. Unlike standard generators, it offers layer-aware editing, native vector support, and consistent style transfer across entire brand identities. It understands the nuances of professional design terminology, allowing creators to manipulate lighting, composition, and typography with surgical precision using simple natural language.',
-        logo: { src: '/openai.svg', alt: 'OpenAI Logo' },
+    'nano-banana-2': {
+        id: 'nano-banana-2',
+        title: 'Nano Banana 2 - Google DeepMind state-of-the-art Image Generation',
+        metaDescription: 'Discover Nano Banana 2 by Google DeepMind. Lightning-fast image generation with Pro-level capabilities, subject consistency, and 4K production-ready specs.',
+        canonical: 'https://fotohub.app/nano-banana-2',
+        ogTitle: 'Nano Banana 2: Pro Intelligence at Flash Speed',
+        ogDescription: 'Experience Google\'s newest image model. High-speed reasoning, precise text rendering, and incredible subject consistency.',
+        description: 'Nano Banana 2 (Gemini 3.1 Flash Image) represents the pinnacle of high-speed visual intelligence, seamlessly merging the advanced reasoning of Google DeepMind\'s Pro models with the lightning-fast efficiency of the Flash architecture. This state-of-the-art model is designed for rapid iteration, allowing creators to move from concept to photorealistic output in milliseconds without sacrificing visual quality. By leveraging Google\'s massive real-world knowledge base and real-time search grounding, Nano Banana 2 provides unprecedented factual accuracy in generated imagery. Whether you are building complex marketing infographics, storyboarding with up to five consistent characters, or generating production-ready 4K widescreen backdrops, Nano Banana 2 offers the surgical precision and creative control needed for modern professional workflows. It is the definitive tool for those who require studio-quality results at the speed of thought, redefining what is possible in the realm of rapid generative media and automated design pipelines.',
+        specIntro: 'The technical architecture of Nano Banana 2 is built upon the highly efficient Gemini 3.1 Flash backbone, optimized specifically for low-latency visual synthesis. It features a novel "Grounding Layer" that integrates real-time information from Google Search to ensure that specific subjects and entities are rendered with high factual fidelity. The model also introduces an advanced "Consistency Engine" capable of maintaining the likeness of five distinct characters and 14 objects across a single session, making it the leading choice for developers and artists who need stable, multi-frame narrative control in a high-throughput production environment.',
+        logo: { src: '/google-logo.svg', alt: 'Google Nano Banana Logo' },
         hero: {
-            title: 'GPT-Image 1.5 \n\nDesign Reinvented',
-            subtitle: 'Professional Pixel Control & Layer-Aware Editing',
+            title: 'Nano Banana 2 \n\nFlash Speed',
+            subtitle: 'Pro Intelligence Meets Lightning-Fast Speed',
             footerLines: [
-                'Native support for professional design file formats.',
-                'Surgical precision in lighting and texture manipulation.'
+                'Google\'s latest model for rapid, state-of-the-art image generation.',
+                'Production-ready 4K specs with integrated search-grounding.'
+            ]
+        },
+        bubble: {
+            logoSrc: '/google-logo.svg',
+            title: 'Flash Intelligence',
+            desc: 'Nano Banana 2 brings the advanced world knowledge and reasoning of Pro models to the high-speed Flash architecture. It allows for rapid edits and seamless iteration, making professional creative controls accessible to everyone. With its ability to pull real-time information from web search, it renders specific subjects with stunning accuracy, ensuring your ideas are visualized perfectly in 4K resolution at incredible speeds.'
+        },
+        models: [
+            { name: 'Nano Banana 2', badge: 'Fast', icon: '/google-logo.svg' },
+            { name: 'Nano Banana Pro', badge: 'Pro', icon: '/google-logo.svg' },
+            { name: 'Gemini 3.1 Flash', badge: 'Engine', icon: '/google-logo.svg' }
+        ],
+        tips: [
+            {
+                prompt: "High-quality flat lay photography of a DIY infographic explaining the water cycle on a clean, light gray textured background with hand-drawn black arrows.",
+                title: "Precision Text & Diagrams",
+                info: "Nano Banana 2 excels at generating accurate, legible text and complex data visualizations. It can turn simple notes into professional-grade infographics with perfect layout logic and clear technical rendering.",
+                energy: "Flash Logic",
+                energyPoints: [80, 85, 90, 95, 100, 95, 90, 85, 80, 75],
+                bgColor: "#f8f9fa",
+                textColor: "#000",
+                headerCol: "rgba(66, 133, 244, 0.05)",
+                imageSrc: "/gemini.svg", // Placeholder, ideally use real image if available
+                mediaType: 'image'
+            },
+            {
+                prompt: "A silly and joyful image showing 14 consistent characters and items having fun together in a farm setting.",
+                title: "Unmatched Subject Consistency",
+                info: "Maintain character resemblance for up to five distinct entities and fidelity for up to 14 objects. This allows for complex storyboarding and narrative building without losing the unique appearance of your original inputs.",
+                energy: "Consistency Max",
+                energyPoints: [40, 60, 80, 100, 90, 70, 50, 30, 20, 10],
+                bgColor: "#fff7ed",
+                textColor: "#000",
+                headerCol: "rgba(234, 88, 12, 0.1)",
+                imageSrc: "/vite.svg", 
+                mediaType: 'image'
+            }
+        ],
+        benefits: [
+            { 
+                title: 'Lightning-Fast Rapid Edits', 
+                desc: 'Speed is the defining characteristic of Nano Banana 2. By utilizing the Gemini Flash architecture, the model allows for near-instantaneous image generation and editing. This rapid feedback loop is essential for creative professionals who need to iterate quickly on ideas, explore multiple variations in seconds, and make real-time adjustments during live production sessions. It removes the waiting time from the creative process, enabling a truly fluid and expressive workflow that keeps up with the speed of human imagination.' 
+            },
+            { 
+                title: 'Advanced World Knowledge Grounding', 
+                desc: 'Nano Banana 2 is powered by real-time information and images from Google web search. This unique grounding capability allows the model to render specific subjects, current events, and niche objects with a level of factual accuracy that traditional offline models cannot achieve. This deep understanding of the world makes it the perfect tool for creating educational infographics, turning research notes into accurate diagrams, and generating data visualizations that are both visually stunning and factually dependable.' 
+            },
+            { 
+                title: 'Superior Subject Consistency', 
+                desc: 'One of the most powerful features of Nano Banana 2 is its ability to maintain character and object resemblance across a single workflow. The model can keep up to five distinct characters and 14 objects consistent, allowing you to build complex narratives and storyboards without the appearance of your subjects changing between frames. This stability is crucial for professional storytellers and advertisers who need to maintain a coherent visual identity throughout a long-form project or a multi-part campaign.' 
+            },
+            { 
+                title: 'Production-Ready 4K Specs', 
+                desc: 'Designed for professional output, Nano Banana 2 offers full control over a wide range of aspect ratios and resolutions, from 512px up to stunning 4K. Whether you are designing a vertical post for social media or a high-resolution backdrop for a widescreen display, the model ensures that textures remain rich and details stay sharp. This technical flexibility makes it a universal tool for designers and marketers who need to produce high-quality assets for a diverse range of digital and physical platforms with zero compromise on quality.' 
+            },
+            { 
+                title: 'Robust Provenance with SynthID', 
+                desc: 'Google DeepMind is committed to the responsible development of AI, and Nano Banana 2 includes state-of-the-art provenance tools. By coupling SynthID marking technology with C2PA Content Credentials, the model provides users with a transparent and contextual view of how AI was used in the creation process. These tools have already been used millions of times to help people identify AI-generated content, fostering a safer and more trustworthy digital ecosystem where the power of generation is balanced with ethical clarity and verification.' 
+            }
+        ],
+        spec: {
+            releaseDate: 'February 26, 2026',
+            provider: 'Google',
+            type: 'State-of-the-art Image Generation',
+            status: 'Active',
+            speed: 5,
+            featureTiles: [
+                { title: 'Grounding Expert', desc: 'Powered by real-time web search information to render specific subjects with unprecedented factual accuracy.' },
+                { title: 'Consistency Engine', desc: 'Maintains resemblance for 5 characters and 14 objects, enabling stable multi-frame narrative storytelling.' }
+            ]
+        },
+        explore: [
+            { name: 'Nano Banana 2', category: 'image', provider: 'Google' },
+            { name: 'Veo 3.1', category: 'video', provider: 'Google' },
+            { name: 'Gemini 3.1 Pro', category: 'text', provider: 'Google' },
+            { name: 'GPT Image 1.5', category: 'image', provider: 'OpenAI' }
+        ]
+    },
+    'veo-3-1': {
+        id: 'veo-3-1',
+        title: 'Veo 3.1 - Google DeepMind Cinematic AI Video Generation & Native Audio',
+        metaDescription: 'Explore Veo 3.1 by Google, the next generation of cinematic AI video. Support for 4K, vertical social media formats, and native synchronized audio.',
+        canonical: 'https://fotohub.app/veo-3-1',
+        ogTitle: 'Veo 3.1: Cinematic Power by Google DeepMind',
+        ogDescription: 'Experience photorealistic 4K video generation with unparalleled physics and native audio synthesis.',
+        description: 'Veo 3.1 represents Google DeepMind\'s most significant breakthrough in generative video to date, moving beyond simple frame prediction into the territory of high-end cinematic production. This latest release is engineered to handle the rigorous demands of professional workflows, offering stunning 4K output and native support for both landscape (16:9) and vertical (9:16) aspect ratios. By training on diverse datasets with complex light-shadow interplay and real-world physics, Veo 3.1 achieves a level of realism that was previously unattainable. The model is fine-tuned for precise instruction following, allowing creators to direct scenes with multiple reference images to maintain perfect character, object, and style consistency. With integrated native audio generation that understands the visual context, Veo 3.1 provides a complete, story-ready output directly from text or image prompts, making it the ultimate tool for filmmakers, advertisers, and social media developers seeking to push the boundaries of digital storytelling.',
+        specIntro: 'The technical foundation of Veo 3.1 is built on a highly optimized latent diffusion model that specializes in spatio-temporal coherence. It utilizes a novel "Cross-Modal Audio-Video Bridge" that allows the audio branch of the network to reason about the physical events occurring in the video, ensuring that every sound is perfectly synced to the action. The architecture also introduces advanced creative controls, such as reference image guidance and clip extension, which allow for more expressive and complex narrative structures in a single generation stream.',
+        logo: { src: '/google-logo.svg', alt: 'Google Veo Logo' },
+        hero: {
+            title: 'Veo 3.1 \n\nCinematic Vision',
+            subtitle: 'Professional 4K Video with Native Audio',
+            footerLines: [
+                'Google DeepMind\'s most advanced model for high-fidelity video synthesis.',
+                'Native support for vertical formats and multi-image character reference.'
+            ]
+        },
+        bubble: {
+            logoSrc: '/google-logo.svg',
+            title: 'Cinematic Mastery',
+            desc: 'Veo 3.1 is engineered to bring your most ambitious stories to life with unprecedented control. It excels at interplay between light, shadow, and physics, providing photorealistic results that respect the natural laws of our world. With the ability to direct characters and styles through multiple reference images, it is a tool designed for professionals who need both speed and surgical precision in their creative process.'
+        },
+        models: [
+            { name: 'Veo 3.1 Pro', badge: 'Flagship', icon: '/google-logo.svg' },
+            { name: 'Veo 3.1 Fast', badge: 'Speed', icon: '/google-logo.svg' }
+        ],
+        tips: [
+            {
+                prompt: "Cinematic drone shot of lush green hills in Ireland, foggy atmosphere, morning light, ancient stone walls, 4K photorealistic.",
+                title: "Atmospheric Realism",
+                info: "Veo 3.1 captures complex environmental lighting and textures with high fidelity. Notice the realistic fog density and the way light filters through the morning mist over the Irish landscape.",
+                energy: "Cinematic",
+                energyPoints: [30, 45, 60, 80, 100, 90, 75, 60, 40, 20],
+                bgColor: "#f0f4f8",
+                textColor: "#000",
+                headerCol: "rgba(66, 133, 244, 0.05)",
+                videoSrc: "/veo-3.1/fotohub__veo-3__ireland.webm",
+                mediaType: 'video'
+            },
+            {
+                prompt: "A close-up portrait of an old sailor, weathered face, telling a story by the docks at sunset, extreme detail, native synchronized audio.",
+                title: "Character Consistency",
+                info: "Experience best-in-class prompt adherence and native audio. The model generates synchronized dialogue and ambient dock sounds that perfectly match the sailor's facial performance and environment.",
+                energy: "AV Coherence",
+                energyPoints: [20, 30, 40, 50, 60, 70, 80, 90, 100, 95],
+                bgColor: "#fffaf0",
+                textColor: "#000",
+                headerCol: "rgba(251, 188, 5, 0.08)",
+                videoSrc: "/veo-3.1/see-old-sailor.mp4",
+                mediaType: 'video'
+            },
+            {
+                prompt: "Fast-paced night drive through a neon-lit cyberpunk city, reflections on the wet asphalt, high-speed motion blur, 4K resolution.",
+                title: "Dynamic Physics",
+                info: "Veo 3.1 masters the interplay of light and physics in fast-moving scenes. Wet asphalt reflections and cinematic motion blur are rendered with studio-grade accuracy and speed.",
+                energy: "High Energy",
+                energyPoints: [50, 70, 90, 100, 95, 80, 60, 40, 30, 20],
+                bgColor: "#0a0a0a",
+                textColor: "#fff",
+                headerCol: "rgba(255,255,255,0.1)",
+                videoSrc: "/veo-3.1/cyberpunk-car.mp4",
+                mediaType: 'video'
+            },
+            {
+                prompt: "Slow motion of a peaceful forest glade, sunbeams filtering through ancient trees, light dust motes, serene atmosphere.",
+                title: "Creative Storytelling",
+                info: "Use Veo 3.1 to break creative blocks. It visualizes concepts instantly, from lighting moods to product prototyping, providing an expressive and intuitive partner for your brainstorming sessions.",
+                energy: "Serenity",
+                energyPoints: [10, 20, 30, 40, 50, 60, 70, 80, 90, 100],
+                bgColor: "#f5f5f5",
+                textColor: "#000",
+                headerCol: "rgba(0, 0, 0, 0.05)",
+                videoSrc: "/veo-3.1/serene-in-wood.mp4",
+                mediaType: 'video'
+            }
+        ],
+        benefits: [
+            { 
+                title: 'High-Fidelity 4K Output', 
+                desc: 'Veo 3.1 is built for high-end production, offering stunning 4K video output that meets the standards of modern professional workflows. Whether you are creating for film, advertising, or enterprise presentations, the clarity and detail provided by the model ensure that every frame is sharp and ready for the big screen. This resolution advantage allows for greater flexibility in post-production and ensures a premium viewing experience across all devices and platforms.' 
+            },
+            { 
+                title: 'Native Audio-Visual Coherence', 
+                desc: 'Unlike traditional video models, Veo 3.1 features a native audio engine that generates synchronized soundscapes based on the visual context. This means that environmental sounds, dialogue, and foley effects are created in unison with the video frames, providing a level of "AV Coherence" that was previously unattainable. It eliminates the need for manual sound design for quick prototypes and creates a much more immersive and believable storytelling experience directly from a prompt.' 
+            },
+            { 
+                title: 'Vertical Format Support', 
+                desc: 'Designed with the modern social media landscape in mind, Veo 3.1 provides native support for vertical (9:16) video generation. By simply providing a portrait-oriented reference or instruction, users can create mobile-ready content for social platforms with ease. This native aspect ratio handling ensures that composition and subject framing are optimized for mobile viewing, making it an essential tool for content creators and marketers looking to dominate the vertical-first digital space.' 
+            },
+            { 
+                title: 'Reference Image Direction', 
+                desc: 'One of the standout features of Veo 3.1 is the ability to upload multiple reference images to direct the characters, objects, and overall style of a scene. This allows for unmatched consistency across clips, ensuring that your digital characters look the same regardless of the environment or action. This level of creative control empowers directors to maintain a stable visual language and build complex narrative universes with a level of precision that traditional AI generators cannot match.' 
+            },
+            { 
+                title: 'Optimized Speed and Pricing', 
+                desc: 'With the introduction of the Veo 3.1 Fast model, Google DeepMind has optimized the balance between speed, price, and quality. This allows for rapid iteration and development, making it perfect for building interactive applications or generating large volumes of ad creatives on the fly. This efficiency ensures that you can move from a creative concept to a high-quality video output in seconds, significantly accelerating the content production lifecycle while maintaining professional standards.' 
+            }
+        ],
+        spec: {
+            releaseDate: 'September 2025',
+            provider: 'Google',
+            type: 'Cinematic Video Generation',
+            status: 'Active',
+            speed: 5,
+            featureTiles: [
+                { title: '4K Production Quality', desc: 'Veo 3.1 delivers professional-grade 4K resolution with sophisticated physics and atmospheric rendering.' },
+                { title: 'Creative Control Suite', desc: 'Direct your stories using multiple reference images for character, object, and style consistency across any format.' }
+            ]
+        },
+        explore: [
+            { name: 'Veo 3.1', category: 'video', provider: 'Google' },
+            { name: 'Nano Banana 2', category: 'image', provider: 'Google' },
+            { name: 'Gemini 3.1 Pro', category: 'text', provider: 'Google' },
+            { name: 'Sora 2 Pro', category: 'video', provider: 'OpenAI' }
+        ]
+    },
+    'sora-2': {
+        id: 'sora-2',
+        title: 'Sora 2 - OpenAI Cinematic World Simulator & AI Video Generator',
+        metaDescription: 'Discover Sora 2 by OpenAI, the most advanced AI video generator. Featuring synchronized audio, realistic physics, and the revolutionary Cameo feature for cinematic world simulation.',
+        canonical: 'https://fotohub.app/sora-2',
+        ogTitle: 'Sora 2: The Future of AI Cinematography is Here',
+        ogDescription: 'Experience photorealistic video generation with OpenAI\'s newest model. Real physics, synchronized audio, and incredible control.',
+        description: 'Sora 2 represents a monumental leap in artificial intelligence, moving beyond simple pixel prediction into the realm of true world simulation. By training on massive scales of video data, Sora 2 has mastered the fundamental laws of physics, understanding the weight of objects, the fluidity of motion, and the permanence of form. This model doesn\'t just create videos; it simulates reality with unprecedented accuracy, allowing creators to bridge the gap between imagination and professional-grade cinematography. Whether you are a filmmaker, designer, or researcher, Sora 2 provides the tools to build coherent, high-fidelity worlds that follow realistic dynamics, from the bounce of a basketball to the complex aerodynamics of a dragon\'s flight. It is the GPT-3.5 moment for the video generation industry, setting a new standard for realism, control, and creative potential in the digital age. By integrating multi-shot consistency and native audio, Sora 2 becomes a foundational simulator for both digital entertainment and physical-world robotics training.',
+        specIntro: 'The technical architecture of Sora 2 is built upon a revolutionary spatio-temporal transformer backbone that processes video and audio as a unified stream of data. This allows the model to maintain absolute character and environmental consistency over long sequences, far exceeding the capabilities of previous diffusion-based systems. By scaling neural networks to unprecedented sizes and training on diverse cinematic datasets, Sora 2 achieves a level of "World Model" fidelity that is essential for both high-end film production and advanced robotic simulation in complex physical environments.',
+        logo: { src: '/openai.svg', alt: 'OpenAI Sora 2 Logo' },
+        hero: {
+            title: 'Sora 2 \n\nWorld Simulator',
+            subtitle: 'Cinematic Realism with Synchronized Audio',
+            footerLines: [
+                'OpenAI\'s flagship model for high-fidelity video and audio synthesis.',
+                'Revolutionary world simulation capabilities with realistic physical laws.'
             ]
         },
         bubble: {
             logoSrc: '/openai.svg',
-            title: 'Visual Logic',
-            desc: 'GPT-Image 1.5 doesn\'t just create images; it understands the structure of design, from layers to vectors, giving you studio-level control.'
+            title: 'Reality Reimagined',
+            desc: 'Sora 2 is our most advanced cinematic world generator, capable of synthesizing 4K video clips with perfect character consistency and native audio. Unlike previous models that distorted reality to fit a prompt, Sora 2 understands physical dynamics, ensuring that every movement feels grounded and every interaction follows the natural laws of our world with stunning precision and artistic flair. It is a tool designed to empower creators by providing a stable, predictable, and highly controllable environment for storytelling.'
         },
         models: [
-            { name: 'GPT-Image 1.5', badge: 'Design', icon: '/openai.svg' },
-            { name: 'DALL-E 4', badge: 'Creative', icon: '/openai.svg' },
-            { name: 'GPT-5.4', badge: 'Brain', icon: '/openai.svg' }
+            { name: 'Sora 2 Pro', badge: 'Flagship', icon: '/openai.svg' },
+            { name: 'Sora 2 Turbo', badge: 'Fast', icon: '/openai.svg' },
+            { name: 'Sora Cameo', badge: 'Social', icon: '/openai.svg' }
         ],
         tips: [
             {
-                prompt: "Change the lighting in this product shot to a sunset vibe, keep the bottle reflections physically accurate, and add a minimalist logo to the label.",
-                title: "Surgical Editing",
-                info: "GPT-Image 1.5 performs complex image manipulations while maintaining perfect physical and structural consistency.",
-                energy: "Professional",
-                energyPoints: [40, 50, 60, 70, 80, 90, 80, 70, 60, 50],
-                bgColor: "#fcfcfc",
-                textColor: "#000",
-                headerCol: "rgba(0,0,0,0.05)",
-                mediaType: 'image',
-                imageSrc: "/typescript.svg"
-            },
-            {
-                prompt: "Convert this hand-drawn sketch into a clean, scalable SVG logo with precise geometric curves and brand-specific hex colors.",
-                title: "Vector Mastery",
-                info: "Seamlessly bridge the gap between raster and vector. GPT-Image 1.5 understands SVG syntax and geometric precision.",
-                energy: "Vector Pro",
-                energyPoints: [20, 30, 40, 50, 60, 70, 80, 90, 100, 90],
-                bgColor: "#fff",
-                textColor: "#000",
-                headerCol: "rgba(0,0,0,0.02)",
-                imageSrc: "/vite.svg",
-                mediaType: 'image'
-            },
-            {
-                prompt: "Apply a consistent 'cyber-noir' brand style to these 50 product photos, maintaining uniform contrast and color grading across all.",
-                title: "Bulk Style Transfer",
-                info: "Achieve perfect brand consistency. GPT-Image 1.5 can apply complex style rules to large batches of images with high fidelity.",
-                energy: "Branding",
-                energyPoints: [60, 65, 70, 75, 80, 85, 90, 85, 80, 75],
+                prompt: "figure skater performs a triple axle with a cat on her head",
+                title: "Complex Physical Dynamics",
+                info: "Sora 2 handles impossible scenarios with realistic physics. Notice how the cat clings to the skater, reacting to the centripetal force and momentum of the triple axle jump with fluid, lifelike responses.",
+                energy: "Physics Max",
+                energyPoints: [20, 40, 80, 100, 90, 70, 50, 30, 20, 10],
                 bgColor: "#0a0a0a",
                 textColor: "#fff",
                 headerCol: "rgba(255,255,255,0.1)",
-                videoSrc: "/cyberpunk-car.mp4",
+                videoSrc: "/sora-2/triple_axel.mp4",
                 mediaType: 'video'
             },
             {
-                prompt: "Code an automated design agent that uses GPT-Image 1.5 to generate localized marketing banners for 10 different regions.",
-                title: "Design Automation",
-                info: "Integrate GPT-Image 1.5 into your dev pipeline to automate repetitive design tasks via a powerful multimodal API.",
-                energy: "Automation",
+                prompt: "Vikings Go To War — North Sea Launch (10.0s, Winter cool daylight / early medieval)",
+                title: "Cinematic Consistency",
+                info: "Generate long-form sequences with incredible atmospheric depth. Sora 2 maintains stylistic consistency across multiple shots, accurately rendering cold winter lighting, textured wooden ships, and the rough spray of the North Sea.",
+                energy: "Cinematic",
+                energyPoints: [40, 50, 60, 70, 80, 90, 100, 95, 85, 80],
+                bgColor: "#1a1f2b",
+                textColor: "#fff",
+                headerCol: "rgba(255,255,255,0.05)",
+                videoSrc: "/sora-2/Vikings Go To War.mp4",
+                mediaType: 'video'
+            },
+            {
+                prompt: "Two mountain explorers in bright technical shells, ice crusted faces, eyes narrowed with urgency shout in the snow, one at a time",
+                title: "Audio-Visual Coherence",
+                info: "Experience native synchronized dialogue and ambient sound. Sora 2 generates the shouting voices and the howling wind in unison with the visual performance, capturing the urgency and texture of the explorers' frozen environment.",
+                energy: "Coherence",
+                energyPoints: [30, 35, 40, 45, 50, 55, 60, 65, 70, 75],
+                bgColor: "#f0f4f8",
+                textColor: "#000",
+                headerCol: "rgba(0,0,0,0.05)",
+                videoSrc: "/sora-2/20250917_1550_Two mountain explorers in bright technical shells, ice crusted faces, eyes narrowed with urgency sho_simple_compose_01k5cxxqm3f3as63704h22e6vp (1).mp4",
+                mediaType: 'video'
+            },
+            {
+                prompt: "A dragon cutting through jagged ice spires, air vortices at wingtips lift snow mist; glacier face cracks and falls into a cobalt fjord",
+                title: "Professional Cinematography",
+                info: "Use professional camera terminology to control the output. This u-shot features a 50mm spherical lens on a nose-mounted platform, capturing the massive scale and predatory calm of the dragon with realistic parallax and lighting.",
+                energy: "Epic Scale",
                 energyPoints: [90, 95, 100, 98, 95, 92, 95, 98, 100, 95],
                 bgColor: "#000",
                 textColor: "#fff",
                 headerCol: "rgba(255,255,255,0.1)",
-                codeSnippet: "const Designer = new Agent();\nDesigner.localizeBanner({\n  model: 'gpt-image-1.5',\n  locales: ['JP', 'US', 'FR']\n});",
-                mediaType: 'code'
+                videoSrc: "/sora-2/dragon2.mp4",
+                mediaType: 'video'
             }
         ],
         benefits: [
-            { title: 'Layer-Aware', desc: 'Edits specific parts of an image without affecting the rest of the composition.' },
-            { title: 'Vector Native', desc: 'Generates and manipulates scalable vector graphics for professional branding.' },
-            { title: 'Style Transfer', desc: 'Applies consistent brand styles across hundreds of images in seconds.' },
-            { title: 'Lighting Master', desc: 'Physically accurate manipulation of shadows, highlights, and reflections.' },
-            { title: 'Design Fluent', desc: 'Understands industry terms like "kerning", "rule of thirds", and "subsurface scattering".' }
+            {
+                title: 'Realistic World Physics',
+                desc: 'Sora 2 moves beyond simple animation by simulating the fundamental laws of physics. It understands gravity, buoyancy, and structural integrity, ensuring that objects interact naturally within their environment. Whether it is a basketball bouncing off a rim or a figure skater performing a complex spin, the motion is calculated and realistic, providing a level of immersion previously thought impossible for AI-generated video content. This deep physical understanding allows for the creation of content that feels heavy, meaningful, and grounded in a way that respects the viewer\'s intuition of the real world and provides a truly cinematic experience.'
+            },
+            {
+                title: 'Synchronized Audio Engine',
+                desc: 'For the first time, Sora 2 introduces a native audio-visual engine that generates synchronized soundscapes, dialogue, and ambient effects. This means that voices are perfectly lip-synced to characters and environmental sounds like crashing waves or howling wind are coherent with the visual events. This unified generation approach eliminates the need for external audio tools and provides a complete cinematic experience directly from a single text prompt. By treating audio and video as a single, coherent stream, Sora 2 achieves a level of "AV Coherence" that is essential for professional filmmaking and high-end digital storytelling across all genres.'
+            },
+            {
+                title: 'Revolutionary Cameo Feature',
+                desc: 'The new Cameo feature allows users to upload a single short video of themselves to create a high-fidelity digital twin. Sora 2 can then place this digital avatar into any generated environment, maintaining accurate facial features, voice, and personal style. This opens up entirely new avenues for communication, social interaction, and personalized storytelling, allowing you to become the star of your own cinematic masterpieces with professional-grade fidelity. This technology is designed to be social, encouraging friendships and creative collaboration through shared digital experiences that feel more personal, engaging, and emotionally resonant than ever before.'
+            },
+            {
+                title: 'Multi-Shot World Coherence',
+                desc: 'Sora 2 excels at maintaining character and environmental consistency across multiple shots and long sequences. Unlike earlier models that struggled with changing identities or morphing backgrounds, Sora 2 creates a stable "world model." Characters retain their clothing, features, and personality, while environments stay consistent even when the camera moves or cuts to a different angle, making it an essential tool for professional narrative storytelling and high-end creative projects. This stability is the key to creating long-form content that feels like a real movie rather than a collection of disjointed clips, ensuring a high-quality viewer experience.'
+            },
+            {
+                title: 'Responsible AI Deployment',
+                desc: 'OpenAI has built Sora 2 with a deep focus on safety and responsibility. The model includes advanced moderation systems instructed by large language models to prevent the generation of harmful content. Additionally, parents can utilize integrated controls via ChatGPT to manage content filters and daily limits for teens. Every video generated is also part of a transparent ecosystem, ensuring that the origins of the content are clear and the rights of individuals are protected through robust consent mechanisms. We believe that by building safety into the core of the model, we can foster a creative environment that is both limitless and secure for everyone involved in the digital ecosystem.'
+            }
         ],
         spec: {
-            releaseDate: 'February 2026',
+            releaseDate: 'September 30, 2025',
+            provider: 'OpenAI',
+            type: 'Cinematic World Simulator',
+            status: 'Active',
+            speed: 4,
+            featureTiles: [
+                { title: 'Cameo Digital Twins', desc: 'Sora 2 can place real people into any environment with high-fidelity cameo cameos, maintaining voice and look after a single short recording.' },
+                { title: 'Physical Accuracy', desc: 'The model simulates realistic world dynamics, understanding everything from buoyancy to the complex momentum of an Olympic skater.' }
+            ]
+        },
+        explore: [
+            { name: 'Sora 2 Pro', category: 'video', provider: 'OpenAI' },
+            { name: 'GPT-5.4', category: 'text', provider: 'OpenAI' },
+            { name: 'Veo 3.1', category: 'video', provider: 'Google' },
+            { name: 'DALL·E 3', category: 'image', provider: 'OpenAI' }
+        ]
+    },
+    'gpt-image-1.5': {
+        id: 'gpt-image-1.5',
+        title: 'GPT Image 1.5 - OpenAI Next-Gen Visual Editing & Photorealistic Generation',
+        metaDescription: 'Experience GPT Image 1.5 (ChatGPT Images), OpenAI\'s most advanced image model. 4x faster generation, precise edits, and professional text rendering for designers.',
+        canonical: 'https://fotohub.app/gpt-image-1.5',
+        ogTitle: 'GPT Image 1.5: Your Pocket Creative Studio',
+        ogDescription: '4x faster, pixel-perfect edits, and consistent likeness across all your AI creations. Now in ChatGPT.',
+        description: 'GPT Image 1.5 (API: gpt-image-1.5) is OpenAI\'s newest flagship model for high-fidelity visual generation and surgical-grade editing. Moving beyond standard text-to-image generators, it offers a revolutionary level of control through layer-aware editing and native support for professional design workflows. Whether you are creating a masterpiece from a blank canvas or performing precise modifications on an existing photo, GPT Image 1.5 ensures that critical elements like lighting, composition, and facial likeness remain 100% consistent across iterations. It handles complex instruction following with ease, allowing for the generation of dense text, intricate 6x6 grids of specific items, and hyper-realistic amateur-style photography. This model is 4 times faster than its predecessor, enabling a truly fluid creative process where ideas can be explored and refined in real-time. From e-commerce product catalogs to Hollywood-style movie posters, GPT Image 1.5 is the definitive tool for professional visual expression in the AI era.',
+        specIntro: 'Built on a refined Latent Diffusion architecture, GPT Image 1.5 achieves unprecedented throughput by optimizing the sampling steps without sacrificing visual fidelity. The model introduces a novel "Likeness Token" system that allows for the embedding of specific subjects into the generation stream, ensuring that consistent identities are maintained across different styles and environments. Furthermore, the specialized text-rendering branch of the network has been trained on a massive corpus of professional typography, making it the first general-purpose model capable of producing pixel-perfect layouts for advertising, documentation, and interface design at scale.',
+        logo: { src: '/openai.svg', alt: 'OpenAI Logo' },
+        hero: {
+            title: 'GPT Image 1.5 \n\nCreative Studio',
+            subtitle: 'Professional Pixel Control & 4x Faster Generation',
+            footerLines: [
+                'Native support for precise image editing and consistent likeness.',
+                'Optimized for professional text rendering and complex compositions.'
+            ]
+        },
+        bubble: {
+            logoSrc: '/openai.svg',
+            title: 'Visual Perfection',
+            desc: 'GPT Image 1.5 transforms ChatGPT into a professional creative studio. It doesn\'t just generate pixels; it understands the structure of design, allowing you to add, remove, merge, and transpose elements with surgical precision. With consistent lighting and facial likeness across every edit, it is the ultimate tool for designers, marketers, and creative explorers seeking studio-level quality in seconds.'
+        },
+        models: [
+            { name: 'GPT Image 1.5', badge: 'New', icon: '/openai.svg' },
+            { name: 'DALL·E 3', badge: 'Creative', icon: '/openai.svg' },
+            { name: 'GPT-5.4', badge: 'Brain', icon: '/openai.svg' }
+        ],
+        tips: [
+            {
+                prompt: "Make an old school golden age hollywood movie poster of a movie called 'codex' from the image of these two men. Actors: Wojciech Zaremba and Greg Brockman. Directed by Sam Altman.",
+                title: "Creative Reinterpretation",
+                info: "GPT Image 1.5 excels at stylistic transformations while maintaining the essence of original subjects. It handles complex text rendering and layout changes with professional-grade precision.",
+                energy: "Studio Pro",
+                energyPoints: [40, 60, 70, 80, 90, 100, 90, 80, 70, 60],
+                bgColor: "#fcfcfc",
+                textColor: "#000",
+                headerCol: "rgba(0,0,0,0.05)",
+                imageSrc: "/gpt-image-1.5/codex-fotohub.webp",
+                mediaType: 'image'
+            },
+            {
+                prompt: "draw a 6x6 grid\n\nMake a 6 (columns) by 6 (rows) grid grid of:\n\nRow 1: the Greek letter beta, a beach ball, a lemon, a robot, a fish tank, a frog\n\nRow 2: a praying mantis, an expensive watch, a baththub, a pair of sunglasses, a colorful butterfly, an envelope\n\nRow 3: a stamp, a picture frame, a steaming dumpling, the word \"miracle\", a pair of skis, the letter Z\n\nRow 4: a toilet, a subway token, a mute icon, a bottle of perfume, a dragonfly, a skateboard helmet\n\nRow 5: a Bluetooth icon, the number 13, a green heart, a rubik's cube, a Canada goose, a soldier's helmet\n\nRow 6: a white dog, a life jacket, a knot, a keyboard, a tissue box, the number 14",
+                title: "Instruction Following",
+                info: "The model follows complex structural commands with incredible accuracy. It can organize dozens of specific items into precise layouts without distortions or missing elements.",
+                energy: "Logic Max",
+                energyPoints: [20, 30, 40, 50, 60, 70, 80, 90, 100, 90],
+                bgColor: "#fff",
+                textColor: "#000",
+                headerCol: "rgba(0,0,0,0.02)",
+                imageSrc: "/gpt-image-1.5/chatgpt-images-instruction-following-new.webp",
+                mediaType: 'image'
+            },
+            {
+                prompt: "make a scene in chelsea, london in the 1970s, photorealistic, everything in focus, with tons of people, and a bus with an advertisement for \"ImageGen 1.5\" with the OpenAI logo and subtitle \"Create what you imagine\". Hyper-realistic amateur photography, iPhone snapshot quality…",
+                title: "Hyper-Realistic Textures",
+                info: "Achieve natural-looking results that mimic amateur photography. The model accurately renders vintage film grain, complex crowds, and brand-consistent logos within a believable environment.",
+                energy: "Realism",
+                energyPoints: [60, 65, 70, 75, 80, 85, 90, 85, 80, 75],
+                bgColor: "#0a0a0a",
+                textColor: "#fff",
+                headerCol: "rgba(255,255,255,0.1)",
+                imageSrc: "/gpt-image-1.5/chatgpt-images-quality-1.webp",
+                mediaType: 'image'
+            },
+            {
+                prompt: "There is a newspaper on a desk. The newspaper shows the markdown below laid out as a **natural** newspaper article. Preserve all content, formatting, and numbers exactly. The image should be tall.\n\n# Introducing GPT‑5.2\n\n### *The most advanced frontier model for professional work and long-running agents*\n\n**December 11, 2025**\n\n---\n\nWe are introducing **GPT‑5.2**, the most capable model series yet for professional knowledge work.\n\nAlready, the average ChatGPT Enterprise user says AI saves them 40–60 minutes a day, and heavy users say it saves them more than 10 hours a week. We designed GPT‑5.2 to unlock even more economic value for people; it’s better at creating spreadsheets, building presentations, writing code, perceiving images, understanding long contexts, using tools, and handling complex, multi-step projects.\n\nGPT‑5.2 sets a new state of the art across many benchmarks, including GDPval, where it outperforms industry professionals at well-specified knowledge work tasks spanning 44 occupations.",
+                title: "Advanced Text Rendering",
+                info: "Handle dense text and professional layouts. The model can render entire newspaper articles, infographics, and documentation with perfect legibility and alignment.",
+                energy: "Design Logic",
+                energyPoints: [90, 95, 100, 98, 95, 92, 95, 98, 100, 95],
+                bgColor: "#000",
+                textColor: "#fff",
+                headerCol: "rgba(255,255,255,0.1)",
+                imageSrc: "/gpt-image-1.5/newspaper.webp",
+                mediaType: 'image'
+            }
+        ],
+        benefits: [
+            {
+                title: 'Pixel-Perfect Precision',
+                desc: 'GPT Image 1.5 allows for surgical editing of existing visuals. You can add, remove, or transpose specific elements while the model ensures that the overall composition, lighting, and textures remain physically accurate. This level of control means you can perform high-end photo retouching or complex graphic design modifications using simple natural language commands, drastically reducing the time spent in traditional editing software. It empowers artists to focus on the creative vision rather than the technical minutiae of pixel manipulation and layering.'
+            },
+            {
+                title: '4x Faster Generation',
+                desc: 'Speed is at the core of the 1.5 architecture. By optimizing the underlying diffusion process, OpenAI has achieved generation speeds that are four times faster than previous flagship models. This allows for a more iterative and fluid creative workflow, where you can explore dozens of variations and refinements in the time it used to take to generate a single image, making it perfect for high-pressure production environments and live creative sessions. This rapid feedback loop encourages experimentation and leads to higher quality final results for every user.'
+            },
+            {
+                title: 'Unmatched Text Clarity',
+                desc: 'One of the most significant upgrades in GPT Image 1.5 is its ability to render dense, small, and stylized text with professional clarity. Whether you are generating a newspaper layout, a complex infographic, or a brand logo, the text remains sharp and properly aligned. This makes the model uniquely capable of handling tasks that require information density, such as documentation, advertising materials, and data visualization. It bridges the gap between pure artistic generation and functional graphic design, providing a universal tool for all visual communicators.'
+            },
+            {
+                title: 'Absolute Subject Consistency',
+                desc: 'Maintaining the likeness of individuals and the consistency of brand assets is now natively supported. By uploading a one-time reference image, users can ensure that the same face or object appears across multiple generations and edits with perfect fidelity. This "Cameo-like" consistency for images is a game-changer for marketers and storytellers who need to maintain a coherent visual identity throughout a campaign or a narrative series. It ensures that the story you are telling remains visually stable and professionally polished from start to finish.'
+            },
+            {
+                title: 'Professional Creation Space',
+                desc: 'The model is integrated into a new dedicated Images experience in the ChatGPT sidebar, providing a centralized hub for visual discovery and testing. This space includes preset filters, trending prompt libraries, and advanced tools for batch processing and catalog creation. It simplifies the bridge from concept to production, allowing e-commerce teams and designers to build entire product libraries from a single source image with unmatched ease and speed. This environment is designed to inspire creativity while providing the practical tools needed for professional-grade output every day.'
+            }
+        ],
+        spec: {
+            releaseDate: 'December 16, 2025',
             provider: 'OpenAI',
             type: 'Visual Editing / Generative',
             status: 'Active',
             speed: 5,
             featureTiles: [
-                { title: 'Studio Ready', desc: 'Built to integrate into professional creative software suites.' },
-                { title: 'Precision First', desc: 'Every pixel is under your command with natural language.' }
+                { title: 'Surgical Editing', desc: 'Add, remove, and merge elements with 100% lighting and composition consistency across subsequent modifications.' },
+                { title: 'Instruction Leader', desc: 'The highest score in complex prompt adherence, capable of rendering precise grids and dense text layouts.' }
             ]
         },
         explore: [
-            { name: 'GPT-Image 1.5', category: 'image', provider: 'OpenAI' },
-            { name: 'DALL-E 4', category: 'image', provider: 'OpenAI' },
-            { name: 'Gemini 3.1 Pro', category: 'text', provider: 'Google' },
-            { name: 'GPT-5.4', category: 'text', provider: 'OpenAI' },
-            { name: 'Claude 4 Opus', category: 'text', provider: 'Anthropic' },
-            { name: 'Sora 2 Pro', category: 'video', provider: 'OpenAI' }
+            { name: 'GPT Image 1.5', category: 'image', provider: 'OpenAI' },
+            { name: 'Nano Banana 2', category: 'image', provider: 'Google' },
+            { name: 'Sora 2 Pro', category: 'video', provider: 'OpenAI' },
+            { name: 'DALL·E 3', category: 'image', provider: 'OpenAI' },
+            { name: 'Gemini 3.1 Pro', category: 'text', provider: 'Google' }
         ]
     },
-    'google-models-ai': {
-        id: 'google-models-ai',
-        title: 'Google AI Models - The Frontier of Intelligence',
-        metaDescription: 'Explore the next generation of AI models from Google DeepMind, including Gemini, Nano Banana, and Veo.',
-        description: 'Google\'s frontier models represent the pinnacle of agentic intelligence, seamlessly combining reasoning, creativity, and speed. From the massive 2M token context of Gemini 3.1 Pro to the rapid-fire responses of Flash, these models are designed to handle multi-step workflows, complex software engineering, and cinematic visual synthesis with unprecedented photorealism and safety.',
-        logo: { src: '/gemini.svg', alt: 'Gemini Logo' },
+    'dall-e-3': {
+        id: 'dall-e-3',
+        title: 'DALL·E 3 - OpenAI Precise Text-to-Image AI Model',
+        metaDescription: 'DALL·E 3 understands significantly more nuance and detail than previous systems. Easily translate your ideas into exceptionally accurate images with ChatGPT.',
+        canonical: 'https://fotohub.app/dall-e-3',
+        ogTitle: 'DALL·E 3: Precision Image Generation',
+        ogDescription: 'From simple sentences to detailed paragraphs, DALL·E 3 brings your creative vision to life with unprecedented accuracy.',
+        description: 'DALL·E 3 represents a significant evolutionary step in text-to-image synthesis, moving beyond the limitations of traditional prompt engineering. Built natively on ChatGPT, it allows users to use conversational language to refine and brainstorm visual concepts. DALL·E 3 excels at following complex instructions, rendering intricate details, and maintaining stylistic integrity without ignoring critical parts of the user\'s request. It features robust safety mitigations, including the refusal to generate images of public figures or in the style of living artists, while providing creators with full commercial rights over their generated works. Whether creating expressive oil paintings or hyper-realistic product concepts, DALL·E 3 provides a reliable and intuitive bridge between human imagination and digital reality, ensuring that every generated pixel aligns perfectly with the intended creative vision.',
+        specIntro: 'DALL·E 3 utilizes a highly refined image-text alignment protocol that processes prompts through an advanced LLM-based encoder before passing them to the diffusion network. This unique pipeline ensures that complex spatial relationships and abstract conceptual descriptors are correctly mapped to the final pixel output. The model also incorporates a proprietary safety-by-design framework that actively identifies and filters potentially harmful content at the latent level, making it one of the most secure and ethical image generation systems currently available to the public and enterprise developers alike.',
+        logo: { src: '/openai.svg', alt: 'OpenAI DALL·E 3 Logo' },
         hero: {
-            title: 'The Era of \n\Agentic Intelligence',
-            subtitle: 'Redefining reasoning, creativity, and speed',
+            title: 'DALL·E 3 \n\nPrecision Vision',
+            subtitle: 'Nuanced Understanding & ChatGPT Integration',
             footerLines: [
-                'Powered by the latest Gemini 3.1 architecture.',
-                'State-of-the-art multimodal understanding.'
+                'Native integration with ChatGPT for conversational brainstorming.',
+                'Unprecedented adherence to complex and detailed text prompts.'
             ]
         },
         bubble: {
-            logoSrc: '/gemini.svg',
-            title: 'Google DeepMind',
-            desc: 'We are reaching a new frontier where AI models don\'t just predict text, but reason through complex problems and execute multi-step agentic workflows.'
+            logoSrc: '/openai.svg',
+            title: 'Nuance & Detail',
+            desc: 'DALL·E 3 understands significantly more nuance and detail than previous systems, allowing you to easily translate your ideas into exceptionally accurate images. By partnering with ChatGPT, the model automatically refines your concepts into detailed instructions, ensuring that the final output matches your intent with stunning clarity and artistic precision.'
         },
         models: [
-            { name: 'Gemini 3.1 Pro', badge: 'Intelligence', icon: '/gemini.svg' },
-            { name: 'Gemini 3 Flash', badge: 'Fast', icon: '/gemini.svg' },
-            { name: 'Nano Banana 2', badge: 'Creative', icon: '/gemini.svg' },
-            { name: 'Veo 3.1', badge: 'Video', icon: '/gemini.svg' }
+            { name: 'DALL·E 3', badge: 'Precise', icon: '/openai.svg' },
+            { name: 'DALL·E 2', badge: 'Legacy', icon: '/openai.svg' },
+            { name: 'GPT Image 1.5', badge: 'Next-Gen', icon: '/openai.svg' }
         ],
         tips: [
             {
-                prompt: "Show me a full Landing Page structure for a sustainable energy company.",
-                title: "Complete LP Generation",
-                info: "Gemini 3.1 can generate fully structured HTML/CSS components. See how it handles complex layout logic and professional copy in one go.",
-                energy: "Complex",
-                energyPoints: [10, 80, 20, 90, 30, 85, 40, 95, 20, 90],
-                bgColor: "#f0f4f8",
-                textColor: "#0a0101",
-                headerCol: "rgba(0,0,0,0.05)",
-                mediaType: 'code'
+                prompt: "An illustration of an avocado sitting in a therapist's chair, saying 'I just feel so empty inside' with a pit-sized hole in its center. The therapist, a spoon, scribbles notes.",
+                title: "Nuanced Conceptualization",
+                info: "DALL·E 3 captures subtle humor and complex metaphors. It understands the relationship between objects, such as the avocado's 'emptiness' and the spoon-therapist's role, with perfect conceptual clarity.",
+                energy: "Creative Logic",
+                energyPoints: [30, 50, 40, 70, 80, 90, 100, 80, 60, 40],
+                bgColor: "#f0fdf4",
+                textColor: "#000",
+                headerCol: "rgba(22, 163, 74, 0.1)",
+                imageSrc: "/gemini.svg",
+                mediaType: 'image'
+            },
+            {
+                prompt: "A 2D animation of a folk music band composed of anthropomorphic autumn leaves, each playing traditional bluegrass instruments, amidst a rustic forest setting.",
+                title: "Stylistic Versatility",
+                info: "From 2D animation to expressive oil paintings, DALL·E 3 follows stylistic instructions with high fidelity. It accurately renders complex group scenes with varied characters and detailed environmental lighting.",
+                energy: "Artistic Max",
+                energyPoints: [50, 60, 70, 80, 90, 100, 95, 85, 75, 65],
+                bgColor: "#fff7ed",
+                textColor: "#000",
+                headerCol: "rgba(234, 88, 12, 0.1)",
+                imageSrc: "/vite.svg",
+                mediaType: 'image'
+            },
+            {
+                prompt: "A middle-aged Tongan woman twirls against a deep black backdrop. Her attire, like marble and porcelain shards, catches the light, creating a dreamlike scene.",
+                title: "Lighting & Texture",
+                info: "Experience superior rendering of complex materials and light interactions. DALL·E 3 manages the contrast between the rich, glowing skin and the sharp, reflective porcelain shards with photographic precision.",
+                energy: "Visual Depth",
+                energyPoints: [20, 40, 60, 80, 100, 90, 70, 50, 30, 10],
+                bgColor: "#000",
+                textColor: "#fff",
+                headerCol: "rgba(255, 255, 255, 0.1)",
+                imageSrc: "/google-logo.svg",
+                mediaType: 'image'
+            },
+            {
+                prompt: "Photo of a lychee-inspired spherical chair, with a bumpy white exterior and plush interior, set against a tropical wallpaper.",
+                title: "Design Intuition",
+                info: "Perfect for industrial and interior design concept exploration. DALL·E 3 understands the physical textures of surfaces and how they should look in a professionally composed photograph.",
+                energy: "Design Pro",
+                energyPoints: [80, 85, 90, 95, 98, 100, 95, 90, 85, 80],
+                bgColor: "#fdf2f8",
+                textColor: "#000",
+                headerCol: "rgba(219, 39, 119, 0.1)",
+                imageSrc: "/typescript.svg",
+                mediaType: 'image'
             }
         ],
         benefits: [
-            { title: 'Global Scaling', desc: 'Models optimized for everything from mobile devices to massive data centers.' },
-            { title: 'Unified Multimodality', desc: 'Understanding text, vision, and audio as a single native language.' },
-            { title: 'Safety Built-in', desc: 'Pioneering techniques like SynthID and Constitutional AI for responsible deployment.' },
-            { title: 'Developer Ecosystem', desc: 'Deeply integrated with Vertex AI, Firebase, and Android for seamless workflows.' },
-            { title: 'Frontier Research', desc: 'Driven by Google DeepMind\'s breakthrough discoveries in reasoning and planning.' }
+            {
+                title: 'Nuance and Detail Adherence',
+                desc: 'DALL·E 3 represents a significant leap in the ability of AI to follow complex, detailed instructions. Unlike previous models that might ignore certain words or descriptions, DALL·E 3 pays attention to every nuance of your prompt. This means you no longer need to learn "prompt engineering" or specialized hacks; you can simply describe your vision in natural language and trust the model to render it with exceptional accuracy and conceptual integrity. This opens up creative expression to anyone who can describe their thoughts in words, democratizing high-end digital artistry for the world.'
+            },
+            {
+                title: 'ChatGPT Brainstorming Partner',
+                desc: 'Built natively on the ChatGPT platform, DALL·E 3 allows for a conversational creative process. You can ask ChatGPT to help you come up with ideas or refine existing ones. ChatGPT will automatically generate tailored, detailed prompts for DALL·E 3, acting as a translator for your creative vision. If an image is almost perfect but needs a small adjustment, you can simply ask for the change in a few words, making the creative cycle faster, more intuitive, and highly collaborative. This synergy between language and vision models marks a new era in interactive AI assistance.'
+            },
+            {
+                title: 'Commercial Ownership Rights',
+                desc: 'OpenAI provides users with full ownership of the images they create with DALL·E 3. You do not need OpenAI\'s permission to print, sell, or use your generated visuals for any commercial purpose. This makes DALL·E 3 an ideal tool for professional designers, marketers, and entrepreneurs who need high-quality, unique assets for their business ventures, ensuring that your creative output is truly your own to utilize as you see fit. Whether it is for a product launch or a digital marketing campaign, your creations are legally yours to command and monetize without restriction.'
+            },
+            {
+                title: 'Advanced Safety Mitigations',
+                desc: 'Safety is a core component of DALL·E 3. The model features advanced protections designed to prevent the generation of harmful content, propaganda, or misinformation. It is specifically programmed to refuse requests for images of public figures by name and has been extensively tested by "red teams" to identify and mitigate biases. This ensures a responsible creative environment where the power of generative AI is balanced with the need for digital integrity and public safety. By building safety into the latent space of the model, OpenAI provides a secure platform for all ages and industries.'
+            },
+            {
+                title: 'Creative Control and Artist Rights',
+                desc: 'DALL·E 3 is engineered to respect the rights of creators. The model is designed to refuse requests to generate images in the specific style of a living artist, protecting individual artistic identities. Furthermore, OpenAI has implemented mechanisms for creators to opt-out their images from future training data. This commitment to creative control and intellectual property rights ensures a more ethical and sustainable relationship between AI developers and the global artistic community, fostering a future where AI and human creators can thrive together in a mutually respectful and innovative environment.'
+            }
         ],
         spec: {
-            releaseDate: 'Various (2025-2026)',
-            provider: 'Google DeepMind',
-            type: 'Multimodal / Agentic',
+            releaseDate: 'October 2023',
+            provider: 'OpenAI',
+            type: 'Text-to-Image',
             status: 'Active',
-            speed: 5,
+            speed: 4,
             featureTiles: [
-                { title: 'Agentic Core', desc: 'Capable of executing multi-step workflows with precision.' },
-                { title: 'Unified Graph', desc: 'Cross-model synergy between Gemini, Veo, and Imagen.' }
+                { title: 'ChatGPT Native', desc: 'Seamlessly brainstorm and refine your visual concepts through natural conversation with ChatGPT.' },
+                { title: 'Nuance Expert', desc: 'Superior adherence to complex instructions, ensuring no part of your creative request is ignored.' }
             ]
         },
         explore: [
-            { name: 'Gemini 3.1 Pro', category: 'text', provider: 'Google' },
-            { name: 'GPT-5.4', category: 'text', provider: 'OpenAI' },
-            { name: 'Claude 4 Opus', category: 'text', provider: 'Anthropic' },
-            { name: 'Grok 3', category: 'text', provider: 'xAI' },
+            { name: 'DALL·E 3', category: 'image', provider: 'OpenAI' },
+            { name: 'Nano Banana 2', category: 'image', provider: 'Google' },
             { name: 'Sora 2 Pro', category: 'video', provider: 'OpenAI' },
-            { name: 'Veo 3.1', category: 'video', provider: 'Google' }
+            { name: 'GPT Image 1.5', category: 'image', provider: 'OpenAI' },
+            { name: 'Gemini 3.1 Pro', category: 'text', provider: 'Google' }
         ]
     },
     'gpt-5-4': {
         id: 'gpt-5-4',
-        title: 'GPT-5.4 - The Apex of Agentic Reasoning',
-        metaDescription: 'Experience GPT-5.4, OpenAI\'s most advanced model featuring native computer use and 2M context window.',
-        description: 'GPT-5.4 represents the pinnacle of OpenAI\'s mission to build safe and beneficial AGI. With native "Computer Use" capabilities, it can navigate interfaces, execute complex software workflows, and solve PhD-level reasoning tasks. Its 2M token context window allows for unprecedented project-wide analysis, making it the ultimate partner for deep research, autonomous coding, and global-scale strategic planning.',
+        title: 'GPT-5.4 - OpenAI Flagship Agentic AI & AGI Ready Model',
+        metaDescription: 'Experience GPT-5.4 by OpenAI, featuring a 2 million token context window, native computer use, and PhD-level reasoning for autonomous software engineering.',
+        canonical: 'https://fotohub.app/gpt-5-4',
+        ogTitle: 'GPT-5.4: Beyond Human Intelligence',
+        ogDescription: 'The most powerful AI model ever built. Native computer use, 2M context, and perfect reasoning.',
+        description: 'GPT-5.4 represents the ultimate milestone in OpenAI\'s mission to achieve Artificial General Intelligence (AGI). It is not merely a language model, but a multimodal agentic system designed to solve the most complex challenges humanity faces. With its native Computer Use capabilities, GPT-5.4 can navigate any digital interface, from professional IDEs to enterprise cloud consoles, executing multi-step workflows exactly like a high-level human engineer. Its unprecedented 2 million token context window allows it to ingest entire repositories or massive research datasets, maintaining perfect coherence and providing deep, actionable insights. GPT-5.4 is the definitive partner for frontier research, autonomous coding, and global strategic planning, offering a level of reliable, verifiable reasoning that sets a new industry standard for intelligence and productivity. By integrating advanced Chain-of-Thought processing, it provides a transparent and audit-ready reasoning path for every decision it makes.',
+        specIntro: 'The GPT-5.4 architecture introduces a hierarchical agentic layer that allows the model to manage sub-processes and verify its own reasoning steps in real-time. By utilizing a massive 2-million token attention mechanism, the model maintains a persistent global state that enables it to understand long-range dependencies in complex software projects and scientific research papers. The native Computer Use interface is powered by a specialized visual-tactile encoder that translates GUI layouts into actionable symbolic maps, allowing the agent to interact with any legacy or modern software suite with the same precision and error-recovery capabilities as a senior human engineer.',
         logo: { src: '/openai.svg', alt: 'OpenAI Logo' },
         hero: {
-            title: 'GPT-5.4 \n\Beyond Intelligence',
+            title: 'GPT-5.4 \n\nBeyond Intelligence',
             subtitle: 'Native Computer Use & Human-Level Reasoning',
             footerLines: [
                 'State-of-the-art 2 million token context window.',
@@ -247,70 +657,117 @@ export const PAGES_DATA: Record<string, AIConfig> = {
         bubble: {
             logoSrc: '/openai.svg',
             title: 'OpenAI Frontier',
-            desc: 'GPT-5.4 is not just a chatbot; it\'s an agent that can see, hear, and act across any digital interface with precision.'
+            desc: 'GPT-5.4 is the apex of agentic reasoning, a model designed to see, hear, and act with human-level precision. It can manage entire software projects autonomously, solve PhD-level mathematical problems, and provide strategic guidance across any domain, all while maintaining a massive context of up to 2 million tokens for unmatched situational awareness. It represents a paradigm shift from models that simply talk to models that can actively execute complex plans in the digital world.'
         },
         models: [
             { name: 'GPT-5.4', badge: 'Flagship', icon: '/openai.svg' },
             { name: 'GPT-5.3 Thinking', badge: 'Reasoning', icon: '/openai.svg' },
-            { name: 'GPT-5.3 Instant', badge: 'Fast', icon: '/openai.svg' },
-            { name: 'Sora 2 Pro', badge: 'Video', icon: '/openai.svg' }
+            { name: 'GPT-5.3 Instant', badge: 'Fast', icon: '/openai.svg' }
         ],
         tips: [
             {
-                prompt: "Navigate to my AWS console, find the inactive S3 buckets, and generate a cost-optimization report.",
-                title: "Autonomous Action",
-                info: "GPT-5.4 utilizes native Computer Use to interact with software exactly like a human would, performing multi-step tasks autonomously.",
-                energy: "Agentic",
-                energyPoints: [80, 85, 90, 95, 100, 95, 90, 85, 80, 75],
-                bgColor: "#f7f7f8",
-                textColor: "#000",
-                headerCol: "rgba(0,0,0,0.05)",
-                mediaType: 'code',
-                codeSnippet: "await Agent.execute({\n  task: 'aws-cleanup',\n  auth: 'stored-credentials',\n  strategy: 'cost-optimization'\n});"
-            },
-            {
-                prompt: "Research the the impact of decentralized finance on emerging markets, provide citations for all claims.",
-                title: "Deep Reasoning",
-                info: "With integrated Chain-of-Thought, GPT-5.4 reasons through complex economic theories, providing verifiable logic and precise citations.",
-                energy: "High IQ",
-                energyPoints: [20, 30, 25, 35, 30, 40, 35, 45, 40, 50],
-                bgColor: "#fff",
-                textColor: "#000",
-                headerCol: "rgba(0,0,0,0.02)",
-                videoSrc: "/serene.mp4",
-                mediaType: 'video'
-            },
-            {
-                prompt: "Translate this entire 500-page legal document while maintaining perfect formatting and legal terminology.",
-                title: "Massive Context",
-                info: "The 2M token context window allows GPT-5.4 to handle massive documents or entire codebases in a single pass without losing coherence.",
-                energy: "Context King",
-                energyPoints: [50, 60, 55, 65, 60, 70, 65, 75, 70, 80],
-                bgColor: "#f0f0f0",
-                textColor: "#000",
-                headerCol: "rgba(0,0,0,0.05)",
-                videoSrc: "/see-old-sailor.mp4",
-                mediaType: 'video'
-            },
-            {
-                prompt: "Create a 3D visualization of a neural network using Three.js and real-time data streaming logic.",
-                title: "Vibe Coding Apex",
-                info: "GPT-5.4 represents the ultimate leap in vibe coding, generating production-ready code for complex interactive systems in seconds.",
-                energy: "Dev Power",
-                energyPoints: [90, 95, 100, 98, 95, 92, 95, 98, 100, 95],
-                bgColor: "#000",
+                prompt: "Show me a detailed comparison of quantum computing algorithms versus classical ones.",
+                title: "Advanced Reasoning",
+                info: "GPT-5.4 excels at complex technical comparisons, maintaining precision across deep hierarchies of logic.",
+                energy: "Low Latency",
+                energyPoints: [85, 88, 92, 90, 87, 89, 94, 91, 88, 90],
+                bgColor: "#0a0a0a",
+                headerCol: "#fff",
                 textColor: "#fff",
-                headerCol: "rgba(255,255,255,0.1)",
-                codeSnippet: "const NN = new Visualizer({\n  architecture: 'GPT-5',\n  realtime: true\n});\nNN.render('#canvas');",
-                mediaType: 'code'
+                mediaType: "text"
+            },
+            {
+                prompt: "Build a high-end, professional Landing Page for a fintech startup using modern HTML5, CSS Grid, and vanilla JavaScript for animations. The code must be complete and ready for production.",
+                title: "Full Project Synthesis",
+                info: "GPT-5.4 doesn't just write snippets; it architectures entire ready-to-deploy websites with best practices in SEO and performance.",
+                energy: "Production Ready",
+                energyPoints: [95, 98, 99, 97, 96, 98, 100, 99, 97, 98],
+                bgColor: "#0d1117",
+                headerCol: "#fff",
+                textColor: "#fff",
+                mediaType: "code",
+                codeFiles: [
+                    {
+                        name: "index.html",
+                        content: `<!DOCTYPE html>\n<html lang="en">\n<head>\n    <meta charset="UTF-8">\n    <meta name="viewport" content="width=device-width, initial-scale=1.0">\n    <title>FinTech Elite | Future of Banking</title>\n    <link rel="stylesheet" href="style.css">\n</head>\n<body>\n    <nav class="navbar">\n        <div class="logo">ELITE</div>\n        <ul class="nav-links">\n            <li><a href="#features">Features</a></li>\n            <li><a href="#security">Security</a></li>\n            <li><button class="btn-primary">Open Account</button></li>\n        </ul>\n    </nav>\n    <main class="hero">\n        <h1>Intelligence in Every Transaction.</h1>\n        <p>The world's first AI-governed banking platform for the digital elite.</p>\n    </main>\n    <script src="app.js"></script>\n</body>\n</html>`
+                    },
+                    {
+                        name: "style.css",
+                        content: `* { box-sizing: border-box; margin: 0; }\nbody { background: #000; color: #fff; font-family: 'Inter', sans-serif; }\n.navbar { display: flex; justify-content: space-between; padding: 2rem 5%; }\n.hero { height: 80vh; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }\nh1 { font-size: 5rem; letter-spacing: -2px; }\n.btn-primary { background: #fff; color: #000; border: none; padding: 1rem 2rem; border-radius: 50px; cursor: pointer; }`
+                    },
+                    {
+                        name: "app.js",
+                        content: `document.addEventListener('DOMContentLoaded', () => {\n    const title = document.querySelector('h1');\n    title.style.opacity = '0';\n    setTimeout(() => {\n        title.style.transition = 'opacity 2s ease, transform 2s ease';\n        title.style.opacity = '1';\n        title.style.transform = 'translateY(0)';\n    }, 500);\n});`
+                    }
+                ]
+            },
+            {
+                prompt: "Cyberpunk Tokyo street, neon signs reflecting in puddles, cinematic lighting, 8k, Sora 2 Pro engine.",
+                title: "Sora 2 Video Engine",
+                info: "Integrated Sora 2 Pro allows GPT-5.4 to conceptualize and direct cinematic video sequences with physics-perfect realism.",
+                energy: "Ultra High",
+                energyPoints: [40, 60, 80, 95, 100, 90, 70, 50, 30, 20],
+                bgColor: "#1a0505",
+                headerCol: "#fff",
+                textColor: "#fff",
+                mediaType: "video",
+                videoSrc: "/sora-2/Vikings Go To War.mp4"
+            },
+            {
+                prompt: "Create a modern TODO application using React and TypeScript. Include features like task persistence, filtering, and a clean glassmorphism UI.",
+                title: "React Engineering",
+                info: "Beyond snippets: GPT-5.4 architectures entire React applications with clean code principles and robust, type-safe structures.",
+                energy: "Stable Logic",
+                energyPoints: [70, 75, 72, 78, 80, 75, 73, 77, 79, 75],
+                bgColor: "#010409",
+                headerCol: "#fff",
+                textColor: "#fff",
+                mediaType: "code",
+                codeFiles: [
+                    {
+                        name: "App.tsx",
+                        content: `import React, { useState, useEffect } from 'react';\nimport './App.css';\n\ninterface Todo { id: number; text: string; done: boolean; }\n\nexport default function App() {\n  const [todos, setTodos] = useState<Todo[]>([]);\n\n  const addTask = (text: string) => {\n    const newTodo = { id: Date.now(), text, done: false };\n    setTodos([...todos, newTodo]);\n  };\n\n  return (\n    <div className=\"app-container\">\n      <h1>Deep Tasks</h1>\n      <TodoList todos={todos} onToggle={(id) => {}} />\n    </div>\n  );\n}`
+                    },
+                    {
+                        name: "TodoList.tsx",
+                        content: `import React from 'react';\n\nexport const TodoList = ({ todos, onToggle }) => (\n  <ul className=\"todo-list\">\n    {todos.map(todo => (\n      <li key={todo.id} className={todo.done ? 'done' : ''}>\n        {todo.text}\n      </li>\n    ))}\n  </ul>\n);`
+                    }
+                ]
+            },
+            {
+                prompt: "Triple axel on ice, slow motion, crystalline ice shards, extreme close up, professional broadcast quality.",
+                title: "Kinetic Realism",
+                info: "Witness unparalleled detail as GPT-5.4 directs Sora 2 Pro to create breathtaking, physically accurate motion captures.",
+                energy: "Max Quality",
+                energyPoints: [60, 80, 100, 85, 70, 90, 100, 95, 80, 75],
+                bgColor: "#0a0a0a",
+                headerCol: "#fff",
+                textColor: "#fff",
+                mediaType: "video",
+                videoSrc: "/sora-2/triple_axel.mp4"
             }
         ],
         benefits: [
-            { title: 'Computer Use', desc: 'Directly controls computer interfaces to perform tasks across any application.' },
-            { title: '2M Context', desc: 'Processes and remembers up to 2 million tokens of information in a single session.' },
-            { title: 'Chain-of-Thought', desc: 'Visible reasoning steps ensure higher accuracy and easier debugging of complex logic.' },
-            { title: 'Zero Hallucination', desc: 'Advanced internal verification loops virtually eliminate factual errors.' },
-            { title: 'Multimodal Native', desc: 'Built from the ground up to understand text, vision, audio, and wideo simultaneously.' }
+            {
+                title: 'Native Computer Use',
+                desc: 'GPT-5.4 is equipped with the revolutionary ability to control computer interfaces directly. It can move cursors, click buttons, and type text within any application, allowing it to perform complex, multi-app workflows that were previously impossible for AI. This makes it an invaluable asset for automating repetitive tasks, managing cloud infrastructure, or even performing end-to-end software testing with the same intuition and flexibility as a human operator. The model understands screen layouts and can navigate through nested menus, making it a truly universal digital agent for all software platforms.'
+            },
+            {
+                title: 'Massive 2M Context Window',
+                desc: 'With a context window of 2 million tokens, GPT-5.4 has the unprecedented ability to "remember" and analyze enormous amounts of data in a single session. This allows the model to ingest entire codebases, thousands of pages of legal documentation, or massive scientific datasets without losing track of details. It enables a level of project-wide analysis and global coherence that allows for deeper insights and more accurate conclusions across complex, long-form tasks. This massive memory allows for a seamless integration of project history and future goals into every response, ensuring nothing is ever missed.'
+            },
+            {
+                title: 'Verifiable Chain-of-Thought',
+                desc: 'GPT-5.4 integrates an advanced Chain-of-Thought reasoning process that is both visible and verifiable. By breaking down complex problems into logical, sequential steps, the model ensures much higher accuracy and allows users to follow its thinking process. This transparency is crucial for high-stakes domains like medicine, law, and engineering, where understanding the "how" and "why" behind an AI\'s conclusion is just as important as the conclusion itself. It provides an audit trail for complex decisions, ensuring safety and accountability in enterprise environments and research facilities around the globe.'
+            },
+            {
+                title: 'Autonomous SWE-Bench Leader',
+                desc: 'This model is specifically optimized for software engineering, achieving top-tier results on the SWE-Bench benchmark. It can autonomously identify bugs, suggest architectural improvements, and write production-ready code in multiple languages. Its ability to understand complex system dependencies and manage multi-file changes makes it the ultimate co-pilot for developers, significantly accelerating the software development lifecycle while maintaining high code quality. It can act as a senior architect, reviewing code and ensuring best practices are followed across the entire stack, from frontend to cloud infra.'
+            },
+            {
+                title: 'AGI-Level Reasoning Depth',
+                desc: 'GPT-5.4 pushes the boundaries of PhD-level reasoning, demonstrating a deep understanding of abstract concepts, complex mathematics, and formal logic. It can act as a high-level research partner, helping scientists formulate hypotheses, design experiments, and analyze results with extreme precision. This level of intellectual depth brings us closer than ever to Artificial General Intelligence, providing a universal tool for solving the world\'s most difficult and meaningful problems. Whether it is solving equations or strategizing global logistics, GPT-5.4 offers a depth of insight that rivals human expertise and pushes human capability forward.'
+            }
         ],
         spec: {
             releaseDate: 'March 2026',
@@ -320,739 +777,28 @@ export const PAGES_DATA: Record<string, AIConfig> = {
             speed: 5,
             contextWindow: '2M Tokens',
             featureTiles: [
-                { title: 'AGI Ready', desc: 'Our closest step yet to artificial general intelligence.' },
-                { title: 'Global Scale', desc: 'Deployed across the world\'s most secure enterprise clouds.' }
+                { title: 'AGI-Ready Architecture', desc: 'Our most advanced system, achieving human-level performance across all standardized reasoning and planning benchmarks.' },
+                { title: 'Enterprise Privacy', desc: 'Built with the highest security standards, ensuring your massive data remains private and protected at every step of the process.' }
             ]
         },
         explore: [
             { name: 'GPT-5.4', category: 'text', provider: 'OpenAI' },
-            { name: 'Sora 2 Pro', category: 'video', provider: 'OpenAI' },
-            { name: 'DALL-E 4', category: 'image', provider: 'OpenAI' },
-            { name: 'Gemini 3.1 Pro', category: 'text', provider: 'Google' },
-            { name: 'Claude 4 Opus', category: 'text', provider: 'Anthropic' }
-        ]
-    },
-    'sora-2-pro': {
-        id: 'sora-2-pro',
-        title: 'Sora 2 Pro - Cinematic World Synthesis',
-        metaDescription: 'Sora 2 Pro redefines AI video with 4K resolution, native audio sync, and consistent physics simulation.',
-        description: 'Sora 2 Pro is the definitive tool for the next generation of filmmakers. It synthesizes photorealistic 4K video clips up to 60 seconds with perfect character consistency and native, synchronized audio. From realistic fluid dynamics to complex human emotions, Sora 2 Pro understands the physics of our world, allowing creators to bridge the gap between imagination and professional cinematography.',
-        logo: { src: '/openai.svg', alt: 'OpenAI Logo' },
-        hero: {
-            title: 'Sora 2 Pro \n\nWorld Synthesis',
-            subtitle: 'Professional 4K Video with Native Audio',
-            footerLines: [
-                'Cinema-grade 4K rendering at 60fps.',
-                'Native synchronized dialogue and ambient SFX.'
-            ]
-        },
-        bubble: {
-            logoSrc: '/openai.svg',
-            title: 'Visual Logic',
-            desc: 'Sora 2 doesn\'t just predict pixels; it simulates world physics, lighting, and sound in a unified cinematic stream.'
-        },
-        models: [
-            { name: 'Sora 2 Pro', badge: '4K Cinema', icon: '/openai.svg' },
-            { name: 'Sora 2 Turbo', badge: 'Fast', icon: '/openai.svg' },
-            { name: 'DALL-E 4', badge: 'Visuals', icon: '/openai.svg' }
-        ],
-        tips: [
-            {
-                prompt: "A macro shot of a cybernetic eye reflecting a neon city. The pupil dilates as a flying car passes by. Synchronized low-hum engine sound.",
-                title: "AV Coherence",
-                info: "Sora 2 Pro generates video and audio simultaneously, ensuring that every sound is perfectly timed with visual events.",
-                energy: "Cinematic",
-                energyPoints: [20, 40, 60, 80, 100, 80, 60, 40, 20, 10],
-                bgColor: "#0a0a0a",
-                textColor: "#fff",
-                headerCol: "rgba(255,255,255,0.1)",
-                videoSrc: "/cyberpunk-car.mp4",
-                mediaType: 'video'
-            },
-            {
-                prompt: "A first-person view of a fast drone flight through a dense jungle canopy, avoiding branches with realistic physics.",
-                title: "Physics Mastery",
-                info: "Experience unrivaled physical accuracy. Sora 2 Pro understands fluid dynamics, collision detection, and realistic lighting in real-time.",
-                energy: "Dynamic",
-                energyPoints: [80, 85, 90, 95, 98, 95, 90, 85, 80, 75],
-                bgColor: "#051a05",
-                textColor: "#fff",
-                headerCol: "rgba(0,255,0,0.05)",
-                videoSrc: "/serene.mp4",
-                mediaType: 'video'
-            },
-            {
-                prompt: "A 1920s jazz club scene. The camera pans from the pianist to a singer. Authentic grain, smoke interaction with light, and synced audio.",
-                title: "Style Consistency",
-                info: "Maintain artistic style and character identity across long, complex narrative sequences with native audio sync.",
-                energy: "Narrative",
-                energyPoints: [40, 50, 45, 55, 50, 60, 55, 65, 60, 70],
-                bgColor: "#1a0f05",
-                textColor: "#fff",
-                headerCol: "rgba(255,150,0,0.05)",
-                videoSrc: "/see-old-sailor.mp4",
-                mediaType: 'video'
-            },
-            {
-                prompt: "Code a custom video rendering pipeline that utilizes Sora 2 Pro's internal world model for real-time physics simulation.",
-                title: "World Model API",
-                info: "Developers can tap into Sora's physics engine via API to build interactive worlds and simulators.",
-                energy: "Engine Power",
-                energyPoints: [90, 95, 100, 98, 95, 92, 95, 98, 100, 95],
-                bgColor: "#000",
-                textColor: "#fff",
-                headerCol: "rgba(255,255,255,0.1)",
-                codeSnippet: "const Sora = new WorldModel({\n  physics: 'enabled',\n  audio: 'spatial-stereo'\n});\nSora.render('jungle-run');",
-                mediaType: 'code'
-            }
-        ],
-        benefits: [
-            { title: '4K Resolution', desc: 'Studio-quality 4K output with professional color grading and high bitrates.' },
-            { title: 'Audio Sync', desc: 'Native generation of dialogue, sound effects, and ambient noise perfectly synced to video.' },
-            { title: 'Physics Expert', desc: 'Realistic simulation of gravity, collisions, fluid dynamics, and light interactions.' },
-            { title: 'Identity Lock', desc: 'Keeps characters and environments 100% consistent across multiple shots.' },
-            { title: 'Direct Editing', desc: 'Use text prompts to edit specific parts of the video while keeping the rest intact.' }
-        ],
-        spec: {
-            releaseDate: 'September 2025',
-            provider: 'OpenAI',
-            type: 'Video / World Model',
-            status: 'Active',
-            speed: 4,
-            featureTiles: [
-                { title: 'Physics Engine', desc: 'Simulates the real world with unprecedented physical accuracy.' },
-                { title: 'Sound Design', desc: 'Integrated audio synthesis for a complete cinematic experience.' }
-            ]
-        },
-        explore: [
-            { name: 'Sora 2 Pro', category: 'video', provider: 'OpenAI' },
-            { name: 'Veo 3.1', category: 'video', provider: 'Google' },
-            { name: 'GPT-5.4', category: 'text', provider: 'OpenAI' },
-            { name: 'DALL-E 4', category: 'image', provider: 'OpenAI' }
-        ]
-    },
-    'dall-e-4': {
-        id: 'dall-e-4',
-        title: 'DALL-E 4 - Hyper-Realistic Vision',
-        metaDescription: 'DALL-E 4 pushes the boundaries of image generation with 8K textures and perfect spatial reasoning.',
-        description: 'DALL-E 4 is the most advanced visual creativity engine ever built. Integrating GPT-5 reasoning, it understands complex spatial relationships, intricate lighting, and professional-grade typography. Whether creating hyper-realistic 8K photography or conceptual architectural designs, DALL-E 4 provides artists with unparalleled control over every pixel, texture, and reflection.',
-        logo: { src: '/openai.svg', alt: 'OpenAI Logo' },
-        hero: {
-            title: 'DALL-E 4 \n\nVisual Perfection',
-            subtitle: '8K Textures & Perfect Spatial Reasoning',
-            footerLines: [
-                'Powered by GPT-5 reasoning for complex prompt adherence.',
-                'Native support for professional design workflows.'
-            ]
-        },
-        bubble: {
-            logoSrc: '/openai.svg',
-            title: 'Creative Core',
-            desc: 'DALL-E 4 understands the "why" behind your prompt, translating abstract concepts into breathtaking visual reality.'
-        },
-        models: [
-            { name: 'DALL-E 4', badge: 'High-Res', icon: '/openai.svg' },
-            { name: 'Sora 2 Pro', badge: 'Video', icon: '/openai.svg' },
-            { name: 'GPT-5.4', badge: 'Brain', icon: '/openai.svg' }
-        ],
-        tips: [
-            {
-                prompt: "A blueprint of a solar-powered floating city in 2100. Accurate technical labels, cross-section views, and hyper-realistic materials.",
-                title: "Technical Precision",
-                info: "DALL-E 4 excels at technical diagrams and architectural visualizations with perfect text rendering.",
-                energy: "Creative",
-                energyPoints: [30, 50, 70, 90, 80, 60, 40, 60, 80, 100],
-                bgColor: "#f0f0f0",
-                textColor: "#000",
-                headerCol: "rgba(0,0,0,0.05)",
-                mediaType: 'image',
-                imageSrc: "/typescript.svg"
-            },
-            {
-                prompt: "A hyper-realistic 8K photograph of a transparent glass sculpture of a phoenix rising from ash. Intricate refractive light and caustic patterns.",
-                title: "Optical Realism",
-                info: "DALL-E 4 masters complex light interactions, including subsurface scattering, caustics, and realistic transparency.",
-                energy: "Photo",
-                energyPoints: [50, 60, 70, 80, 90, 100, 90, 80, 70, 60],
-                bgColor: "#fff",
-                textColor: "#000",
-                headerCol: "rgba(0,0,0,0.02)",
-                imageSrc: "/gemini.svg",
-                mediaType: 'image'
-            },
-            {
-                prompt: "An oil painting in the style of 18th-century masters, showing a futuristic laboratory with advanced holographic displays.",
-                title: "Artistic Fusion",
-                info: "Seamlessly combine classical artistic styles with futuristic concepts while maintaining perfect brushstroke consistency.",
-                energy: "Artistic",
-                energyPoints: [40, 45, 50, 55, 60, 65, 70, 75, 80, 85],
-                bgColor: "#1a1a1a",
-                textColor: "#fff",
-                headerCol: "rgba(255,255,255,0.05)",
-                imageSrc: "/google-logo.svg",
-                mediaType: 'image'
-            },
-            {
-                prompt: "Code a generative art gallery using DALL-E 4's latent space to create infinite variations of a single prompt.",
-                title: "Generative Logic",
-                info: "Developers can utilize DALL-E 4's deep latent space via API to create dynamic, evolving visual experiences.",
-                energy: "Gen Art",
-                energyPoints: [80, 85, 90, 95, 100, 95, 90, 85, 80, 75],
-                bgColor: "#000",
-                textColor: "#fff",
-                headerCol: "rgba(255,255,255,0.1)",
-                codeSnippet: "const DALL_E = new CreativeAPI();\nDALL_E.generateVariations({\n  seed: 'phoenix-01',\n  interpolation: 'smooth'\n});",
-                mediaType: 'code'
-            }
-        ],
-        benefits: [
-            { title: '8K Quality', desc: 'Unmatched texture detail and resolution for professional printing and digital art.' },
-            { title: 'Spatial Expert', desc: 'Perfect understanding of perspective, occlusion, and 3D relationships.' },
-            { title: 'Typography King', desc: 'Render complex text, logos, and UI elements with professional-grade precision.' },
-            { title: 'Material Logic', desc: 'Realistic simulation of subsurface scattering, reflections, and weathered textures.' },
-            { title: 'GPT-5 Logic', desc: 'Leverages the full reasoning power of GPT-5 for complex instruction following.' }
-        ],
-        spec: {
-            releaseDate: 'January 2026',
-            provider: 'OpenAI',
-            type: 'Image Generation',
-            status: 'Active',
-            speed: 5,
-            featureTiles: [
-                { title: 'Visual Artist', desc: 'Masters every style from 18th-century oil to 2026 photorealism.' },
-                { title: 'Logic Driven', desc: 'Images that make sense, with zero spatial distortions.' }
-            ]
-        },
-        explore: [
-            { name: 'DALL-E 4', category: 'image', provider: 'OpenAI' },
             { name: 'Nano Banana 2', category: 'image', provider: 'Google' },
             { name: 'Sora 2 Pro', category: 'video', provider: 'OpenAI' },
-            { name: 'GPT-5.4', category: 'text', provider: 'OpenAI' }
-        ]
-    },
-    'gpt-image-1.5': {
-        id: 'gpt-image-1.5',
-        title: 'GPT-Image 1.5 - Next-Gen Visual Editing',
-        metaDescription: 'GPT-Image 1.5 combines generative power with pixel-perfect control for professional designers.',
-        description: 'GPT-Image 1.5 is OpenAI\'s specialized model for professional visual workflows. Unlike standard generators, it offers layer-aware editing, native vector support, and consistent style transfer across entire brand identities. It understands the nuances of professional design terminology, allowing creators to manipulate lighting, composition, and typography with surgical precision using simple natural language.',
-        logo: { src: '/openai.svg', alt: 'OpenAI Logo' },
-        hero: {
-            title: 'GPT-Image 1.5 \n\nDesign Reinvented',
-            subtitle: 'Professional Pixel Control & Layer-Aware Editing',
-            footerLines: [
-                'Native support for professional design file formats.',
-                'Surgical precision in lighting and texture manipulation.'
-            ]
-        },
-        bubble: {
-            logoSrc: '/openai.svg',
-            title: 'Visual Logic',
-            desc: 'GPT-Image 1.5 doesn\'t just create images; it understands the structure of design, from layers to vectors, giving you studio-level control.'
-        },
-        models: [
-            { name: 'GPT-Image 1.5', badge: 'Design', icon: '/openai.svg' },
-            { name: 'DALL-E 4', badge: 'Creative', icon: '/openai.svg' },
-            { name: 'GPT-5.4', badge: 'Brain', icon: '/openai.svg' }
-        ],
-        tips: [
-            {
-                prompt: "Change the lighting in this product shot to a sunset vibe, keep the bottle reflections physically accurate, and add a minimalist logo to the label.",
-                title: "Surgical Editing",
-                info: "GPT-Image 1.5 performs complex image manipulations while maintaining perfect physical and structural consistency.",
-                energy: "Professional",
-                energyPoints: [40, 50, 60, 70, 80, 90, 80, 70, 60, 50],
-                bgColor: "#fcfcfc",
-                textColor: "#000",
-                headerCol: "rgba(0,0,0,0.05)",
-                mediaType: 'image',
-                imageSrc: "/typescript.svg"
-            },
-            {
-                prompt: "Convert this hand-drawn sketch into a clean, scalable SVG logo with precise geometric curves and brand-specific hex colors.",
-                title: "Vector Mastery",
-                info: "Seamlessly bridge the gap between raster and vector. GPT-Image 1.5 understands SVG syntax and geometric precision.",
-                energy: "Vector Pro",
-                energyPoints: [20, 30, 40, 50, 60, 70, 80, 90, 100, 90],
-                bgColor: "#fff",
-                textColor: "#000",
-                headerCol: "rgba(0,0,0,0.02)",
-                imageSrc: "/vite.svg",
-                mediaType: 'image'
-            },
-            {
-                prompt: "Apply a consistent 'cyber-noir' brand style to these 50 product photos, maintaining uniform contrast and color grading across all.",
-                title: "Bulk Style Transfer",
-                info: "Achieve perfect brand consistency. GPT-Image 1.5 can apply complex style rules to large batches of images with high fidelity.",
-                energy: "Branding",
-                energyPoints: [60, 65, 70, 75, 80, 85, 90, 85, 80, 75],
-                bgColor: "#0a0a0a",
-                textColor: "#fff",
-                headerCol: "rgba(255,255,255,0.1)",
-                videoSrc: "/cyberpunk-car.mp4",
-                mediaType: 'video'
-            },
-            {
-                prompt: "Code an automated design agent that uses GPT-Image 1.5 to generate localized marketing banners for 10 different regions.",
-                title: "Design Automation",
-                info: "Integrate GPT-Image 1.5 into your dev pipeline to automate repetitive design tasks via a powerful multimodal API.",
-                energy: "Automation",
-                energyPoints: [90, 95, 100, 98, 95, 92, 95, 98, 100, 95],
-                bgColor: "#000",
-                textColor: "#fff",
-                headerCol: "rgba(255,255,255,0.1)",
-                codeSnippet: "const Designer = new Agent();\nDesigner.localizeBanner({\n  model: 'gpt-image-1.5',\n  locales: ['JP', 'US', 'FR']\n});",
-                mediaType: 'code'
-            }
-        ],
-        benefits: [
-            { title: 'Layer-Aware', desc: 'Edits specific parts of an image without affecting the rest of the composition.' },
-            { title: 'Vector Native', desc: 'Generates and manipulates scalable vector graphics for professional branding.' },
-            { title: 'Style Transfer', desc: 'Applies consistent brand styles across hundreds of images in seconds.' },
-            { title: 'Lighting Master', desc: 'Physically accurate manipulation of shadows, highlights, and reflections.' },
-            { title: 'Design Fluent', desc: 'Understands industry terms like "kerning", "rule of thirds", and "subsurface scattering".' }
-        ],
-        spec: {
-            releaseDate: 'February 2026',
-            provider: 'OpenAI',
-            type: 'Visual Editing / Generative',
-            status: 'Active',
-            speed: 5,
-            featureTiles: [
-                { title: 'Studio Ready', desc: 'Built to integrate into professional creative software suites.' },
-                { title: 'Precision First', desc: 'Every pixel is under your command with natural language.' }
-            ]
-        },
-        explore: [
-            { name: 'GPT-Image 1.5', category: 'image', provider: 'OpenAI' },
-            { name: 'DALL-E 4', category: 'image', provider: 'OpenAI' },
             { name: 'Gemini 3.1 Pro', category: 'text', provider: 'Google' },
-            { name: 'GPT-5.4', category: 'text', provider: 'OpenAI' },
-            { name: 'Claude 4 Opus', category: 'text', provider: 'Anthropic' },
-            { name: 'Sora 2 Pro', category: 'video', provider: 'OpenAI' }
-        ]
-    },
-    'google-models-ai': {
-        id: 'google-models-ai',
-        title: 'Google AI Models - The Frontier of Intelligence',
-        metaDescription: 'Explore the next generation of AI models from Google DeepMind, including Gemini, Nano Banana, and Veo.',
-        description: 'Google\'s frontier models represent the pinnacle of agentic intelligence, seamlessly combining reasoning, creativity, and speed. From the massive 2M token context of Gemini 3.1 Pro to the rapid-fire responses of Flash, these models are designed to handle multi-step workflows, complex software engineering, and cinematic visual synthesis with unprecedented photorealism and safety.',
-        logo: { src: '/gemini.svg', alt: 'Gemini Logo' },
-        hero: {
-            title: 'The Era of \n\Agentic Intelligence',
-            subtitle: 'Redefining reasoning, creativity, and speed',
-            footerLines: [
-                'Powered by the latest Gemini 3.1 architecture.',
-                'State-of-the-art multimodal understanding.'
-            ]
-        },
-        bubble: {
-            logoSrc: '/gemini.svg',
-            title: 'Google DeepMind',
-            desc: 'We are reaching a new frontier where AI models don\'t just predict text, but reason through complex problems and execute multi-step agentic workflows.'
-        },
-        models: [
-            { name: 'Gemini 3.1 Pro', badge: 'Intelligence', icon: '/gemini.svg' },
-            { name: 'Gemini 3 Flash', badge: 'Fast', icon: '/gemini.svg' },
-            { name: 'Nano Banana 2', badge: 'Creative', icon: '/gemini.svg' },
-            { name: 'Veo 3.1', badge: 'Video', icon: '/gemini.svg' }
-        ],
-        tips: [
-            {
-                prompt: "Show me a full Landing Page structure for a sustainable energy company.",
-                title: "Complete LP Generation",
-                info: "Gemini 3.1 can generate fully structured HTML/CSS components. See how it handles complex layout logic and professional copy in one go.",
-                energy: "Complex",
-                energyPoints: [10, 80, 20, 90, 30, 85, 40, 95, 20, 90],
-                bgColor: "#f0f4f8",
-                textColor: "#0a0101",
-                headerCol: "rgba(0,0,0,0.05)",
-                codeSnippet: `<!DOCTYPE html>\n<html lang="en">\n<head>\n    <meta charset="UTF-8">\n    <title>GreenEnergy - Sustainable Solutions</title>\n</head>\n<body>\n    <header>\n        <nav>\n            <ul>\n                <li><a href="#solar">Solar</a></li>\n                <li><a href="#wind">Wind</a></li>\n            </ul>\n        </nav>\n    </header>\n    <main>\n        <h1>Powering the Future</h1>\n        <section id="solar">\n            <h2>Solar Efficiency</h2>\n            <p>Our panels reach 24% efficiency...</p>\n        </section>\n    </main>\n</body>\n</html>`,
-                mediaType: 'code'
-            },
-            {
-                prompt: "Gemini 3.1: Generate a cinematic video of a futuristic city with flying vehicles.",
-                title: "Cinematic Video Synthesis",
-                info: "Experience the combined power of Gemini and Veo architectures. Generate consistent, high-fidelity video content directly from complex reasoning streams.",
-                energy: "High Energy",
-                energyPoints: [50, 60, 45, 75, 55, 65, 40, 80, 60, 70],
-                bgColor: "#fffaf0",
-                textColor: "#000",
-                headerCol: "rgba(251, 188, 5, 0.08)",
-                videoSrc: "/cyberpunk-car.mp4",
-                mediaType: 'video'
-            },
-            {
-                prompt: "Research the latest breakthroughs in RNA transcription using agentic search.",
-                title: "Agentic Knowledge Retrieval",
-                info: "Our models don't just search; they synthesize cross-domain research papers into actionable insights with citations and verification loops.",
-                energy: "Deep Research",
-                energyPoints: [20, 25, 22, 28, 20, 24, 22, 30, 25, 20],
-                bgColor: "#f5f5f5",
-                textColor: "#000",
-                headerCol: "rgba(0, 0, 0, 0.05)",
-                videoSrc: "/see-old-sailor.mp4",
-                mediaType: 'video'
-            },
-            {
-                prompt: "Code a 3D visualization of the universe using Nano Banana's creative flair.",
-                title: "Multimodal Coding",
-                info: "Combine the reasoning of Gemini with the creative rendering of Nano Banana to build interactive, pixel-perfect 3D experiences in seconds.",
-                energy: "Creative Engine",
-                energyPoints: [80, 85, 90, 88, 92, 95, 98, 100, 95, 98],
-                bgColor: "#000",
-                textColor: "#fff",
-                headerCol: "rgba(255, 255, 255, 0.1)",
-                codeSnippet: "const cosmic = new CreativeEngine({\n  mode: 'vibe-calibrated',\n  render: 'ray-traced'\n});\n\ncosmic.build('universe_prototype');",
-                mediaType: 'code'
-            }
-        ],
-        benefits: [
-            { title: 'Global Scaling', desc: 'Models optimized for everything from mobile devices to massive data centers.' },
-            { title: 'Unified Multimodality', desc: 'Understanding text, vision, and audio as a single native language.' },
-            { title: 'Safety Built-in', desc: 'Pioneering techniques like SynthID and Constitutional AI for responsible deployment.' },
-            { title: 'Developer Ecosystem', desc: 'Deeply integrated with Vertex AI, Firebase, and Android for seamless workflows.' },
-            { title: 'Frontier Research', desc: 'Driven by Google DeepMind\'s breakthrough discoveries in reasoning and planning.' }
-        ],
-        spec: {
-            releaseDate: 'Various (2025-2026)',
-            provider: 'Google DeepMind',
-            type: 'Multimodal / Agentic',
-            status: 'Active',
-            speed: 5,
-            featureTiles: [
-                { title: 'Agentic Core', desc: 'Capable of executing multi-step workflows with precision.' },
-                { title: 'Unified Graph', desc: 'Cross-model synergy between Gemini, Veo, and Imagen.' }
-            ]
-        },
-        explore: [
-            { name: 'Gemini 3.1 Pro', category: 'text' },
-            { name: 'Veo 3.1', category: 'video' },
-            { name: 'Nano Banana 2', category: 'image' },
-            { name: 'MusicLM', category: 'audio' },
-            { name: 'Gemini 3 Flash', category: 'text' },
-            { name: 'AudioLM', category: 'audio' }
-        ]
-    },
-    'openai-models-ai': {
-        id: 'openai',
-        title: 'OpenAI Models - Powering the Future of AI',
-        metaDescription: 'Explore OpenAI\'s state-of-the-art models like GPT-4o, Sora, and DALL-E 3.',
-        description: 'OpenAI continues to push the boundaries of human-AI collaboration with the flagship GPT-4o and the revolutionary Sora video engine. These models provide world-leading reasoning, concept-accurate image generation via DALL-E 3, and near-instant creative feedback. Each model is engineered for scalability, privacy, and the rapid realization of human potential across coding, design, and analysis.',
-        logo: {
-            src: '/openai-logo.svg',
-            alt: 'OpenAI Logo'
-        },
-        hero: {
-            title: 'OpenAI',
-            subtitle: 'Unlocking human potential through scalable AI',
-            footerLines: [
-                'OpenAI premium models are integrated directly into our creative workspace.',
-                'Login to start generating with GPT-4o and Sora.'
-            ]
-        },
-        bubble: {
-            logoSrc: '/openai-icon.svg',
-            title: 'The Frontier of Reasoning',
-            desc: 'Experience models that reason, see, and hear. OpenAI\'s latest breakthroughs are now at your fingertips in FOTOhub.'
-        },
-        models: [
-            { name: 'GPT-4o', badge: 'Flagship', icon: '/openai-icon.svg' },
-            { name: 'GPT-4o mini', badge: 'Fast', icon: '/openai-icon.svg' },
-            { name: 'o1-preview', badge: 'Reasoning', icon: '/openai-icon.svg' },
-            { name: 'o1-mini', badge: 'Logic', icon: '/openai-icon.svg' },
-            { name: 'Sora 1.0', badge: 'Video', icon: '/openai-icon.svg' },
-            { name: 'DALL-E 3', badge: 'Image', icon: '/openai-icon.svg' }
-        ],
-        tips: [
-            {
-                prompt: "Show me a fully functional React Navbar component with mobile hamburger menu and transitions.",
-                title: "Instant UI Prototyping",
-                info: "Leverage Flash for near-instant creative feedback. See how it codes complex interactive components in milliseconds.",
-                energy: "Flash Speed",
-                energyPoints: [10, 80, 10, 90, 10, 95, 10, 90, 10, 80],
-                bgColor: "#e3f2fd",
-                textColor: "#000",
-                headerCol: "rgba(33, 150, 243, 0.1)",
-                codeSnippet: `import React, { useState } from 'react';\n\nexport const Navbar = () => {\n  const [isOpen, setIsOpen] = useState(false);\n  return (\n    <nav className="flex items-center justify-between p-4 bg-white shadow">\n      <div className="text-xl font-bold">Brand</div>\n      <button onClick={() => setIsOpen(!isOpen)} className="lg:hidden">\n        {isOpen ? 'Close' : 'Menu'}\n      </button>\n      <ul className={\`lg:flex \${isOpen ? 'block' : 'hidden'}\`}>\n        <li className="mx-2">Home</li>\n        <li className="mx-2">About</li>\n      </ul>\n    </nav>\n  );\n};`,
-                mediaType: 'code'
-            },
-            {
-                prompt: "Interact with complex topics like RNA transcription using Gemini 3's reasoning.",
-                title: "Unprecedented Nuance",
-                info: "Gemini 3’s state-of-the-art reasoning provides unprecedented nuance and depth for understanding the world's most complex technical topics.",
-                energy: "Deep Think",
-                energyPoints: [20, 25, 22, 28, 20, 24, 22, 30, 25, 20],
-                bgColor: "#f5f5f5",
-                textColor: "#000",
-                headerCol: "rgba(0, 0, 0, 0.05)",
-                videoSrc: "/cyberpunk-car.mp4",
-                mediaType: 'video'
-            },
-            {
-                prompt: "Gemini 3 Pro: Turn treasured recipes into shareable family cookbooks.",
-                title: "Multimodal Synthesis",
-                info: "Gemini 3 seamlessly synthesizes information across text, images, video, audio, and even code to help you learn and master new material.",
-                energy: "Complex",
-                energyPoints: [50, 60, 45, 75, 55, 65, 40, 80, 60, 70],
-                bgColor: "#fffaf0",
-                textColor: "#000",
-                headerCol: "rgba(251, 188, 5, 0.08)",
-                videoSrc: "/see-old-sailor.mp4",
-                mediaType: 'video'
-            },
-            {
-                prompt: "Code a 3D visualization of the universe with Gemini 3 Pro and vibe coding.",
-                title: "A leap in vibe coding",
-                info: "See how it codes a seamless 3D journey through the scale of the universe, demonstrating a massive leap in 'vibe coding' performance.",
-                energy: "Agentic",
-                energyPoints: [80, 85, 90, 88, 92, 95, 98, 100, 95, 98],
-                bgColor: "#000",
-                textColor: "#fff",
-                headerCol: "rgba(255, 255, 255, 0.1)",
-                codeSnippet: "const universe = new Universe({\n  stars: 1000000,\n  nebulae: true,\n  blackHoles: 'vibe-calibrated'\n});\n\nuniverse.animate('cosmic-journey');",
-                mediaType: 'code'
-            }
-        ],
-        benefits: [
-            { title: 'GPT-4o Intelligence', desc: 'Access to the world\'s leading reasoning and multimodal capabilities.' },
-            { title: 'Visual Creativity', desc: 'DALL-E 3 integration for high-quality, concept-accurate image generation.' },
-            { title: 'Global Knowledge', desc: 'Extensive training on massive datasets for deep general understanding.' },
-            { title: 'Secure & Private', desc: 'Enterprise-grade security controls and data privacy standards.' },
-            { title: 'Rapid Iteration', desc: 'New frontier models released consistently to push the boundaries of AI.' }
-        ],
-        spec: {
-            releaseDate: 'May 2024',
-            provider: 'OpenAI',
-            type: 'Multimodal / Reasoning',
-            status: 'Active',
-            speed: 5,
-            contextWindow: '128k Tokens',
-            featureTiles: [
-                { title: 'Speed of Light', desc: 'Low latency, high volume, pro results for real-time agents.' },
-                { title: 'Efficiency Leader', desc: 'Best-in-class performance-to-cost ratio for massive workloads.' }
-            ]
-        },
-        explore: [
-            { name: 'GPT-4o', category: 'text' },
-            { name: 'Sora', category: 'video' },
-            { name: 'DALL-E 3', category: 'image' },
-            { name: 'Whisper', category: 'audio' },
-            { name: 'o1-preview', category: 'text' },
-            { name: 'GPT-4', category: 'text' }
-        ]
-    },
-    'veo-3-1': {
-        id: 'veo-3-1',
-        title: 'Veo 3.1 - The Future of Cinema',
-        metaDescription: 'Veo 3.1 is our most advanced cinematic video generation model. Create cinema-quality 1080p clips with realistic physics.',
-        description: 'Veo 3.1 is our most advanced cinematic video generation model, bridging the gap between imagination and professional filmmaking. It masters complex camera movements, lens-accurate depth of field, and character consistency over long narrative arcs. With native synchronized audio synthesis and studio-ready 1080p resolution, Veo transforms simple text prompts into photorealistic, cinema-quality storytelling experiences.',
-        logo: { src: '/gemini.svg', alt: 'Gemini Logo' },
-        hero: {
-            title: 'Veo 3.1 \n\nCinematic Evolution',
-            subtitle: 'Professional video generation at scale',
-            footerLines: [
-                'State-of-the-art cinematic lighting and movement.',
-                'Native synchronized audio synthesis.'
-            ]
-        },
-        bubble: {
-            logoSrc: '/gemini.svg',
-            title: 'Cinematic Flow',
-            desc: 'Veo 3.1 brings your vision to life with unprecedented realism. It understands complex camera moves, professional framing, and realistic character consistency.'
-        },
-        models: [
-            { name: 'Veo 3.1', badge: 'Active', icon: '/gemini.svg' },
-            { name: 'Veo 3', badge: 'Standard', icon: '/gemini.svg' }
-        ],
-        tips: [
-            {
-                prompt: "Veo 3.1: Generate a high-speed car chase sequence through a rainy Tokyo night.",
-                title: "Action Synthesis",
-                info: "Veo 3.1 excels at high-motion, rapid-cut action sequences with photorealistic lighting.",
-                energy: "Action Max",
-                energyPoints: [90, 95, 92, 98, 90, 94, 92, 100, 95, 98],
-                bgColor: "#000",
-                textColor: "#fff",
-                headerCol: "rgba(255, 255, 255, 0.1)",
-                videoSrc: "/cyberpunk-car.mp4",
-                mediaType: 'video'
-            },
-            {
-                prompt: "Veo 3.1: A 3D render of a futuristic watch mechanisms with extreme lighting.",
-                title: "Macro Photorealism",
-                info: "Extreme close-ups with lens-accurate depth of field and refraction effects.",
-                energy: "Macro Detail",
-                energyPoints: [20, 25, 22, 28, 20, 24, 22, 30, 25, 20],
-                bgColor: "#f5f5f5",
-                textColor: "#000",
-                headerCol: "rgba(0, 0, 0, 0.05)",
-                videoSrc: "/see-old-sailor.mp4",
-                mediaType: 'video'
-            },
-            {
-                prompt: "Veo 3.1: A multi-shot storytelling sequence of a space pioneer landing on Mars.",
-                title: "Storytelling",
-                info: "Maintains character identity across multiple shots and complex narrative arcs.",
-                energy: "Narrative",
-                energyPoints: [40, 45, 42, 50, 40, 44, 42, 55, 45, 40],
-                bgColor: "#fffaf0",
-                textColor: "#000",
-                headerCol: "rgba(251, 188, 5, 0.08)",
-                videoSrc: "/cyberpunk-car.mp4",
-                mediaType: 'video'
-            },
-            {
-                prompt: "Code a video editor panel for scrubbing many Veo clips simultaneously.",
-                title: "Creative Panels",
-                info: "Design and code pro-grade creative tools with vibe coding efficiency.",
-                energy: "Dev Tools",
-                energyPoints: [80, 85, 90, 88, 92, 95, 98, 100, 95, 98],
-                bgColor: "#000",
-                textColor: "#fff",
-                headerCol: "rgba(255, 255, 255, 0.1)",
-                codeSnippet: "const editor = new VeoSuite({\n  preview: '8k-native',\n  timeline: 'non-destructive'\n});\n\neditor.scrub('sequence_01');",
-                mediaType: 'code'
-            }
-        ],
-        benefits: [
-            { title: 'Multi-Shot Flow', desc: 'Generates cohesive sequences with seamless transitions between different shots.' },
-            { title: 'Frame Control', desc: 'Specifies first and last frames to ensure exact storyboarding control.' },
-            { title: 'True Realism', desc: 'Physically accurate lighting, fluid dynamics, and human movement.' },
-            { title: 'Synced SFX', desc: 'Native audio generation with dialogue and ambient environmental noise.' },
-            { title: '1080p Export', desc: 'Studio-ready resolution with professional color grading and high bitrates.' }
-        ],
-        spec: {
-            releaseDate: 'October 14, 2025',
-            provider: 'Google DeepMind',
-            type: 'Cinematic Video',
-            status: 'Preview',
-            speed: 4,
-            featureTiles: [
-                { title: 'Action Legend', desc: 'Unmatched performance in high-speed, dynamic cinematography.' },
-                { title: 'Identity Lock', desc: 'Keeps characters consistent through entire narrative arcs.' }
-            ]
-        },
-        explore: [
-            { name: 'Gemini 3.1 Pro', category: 'text', provider: 'Google' },
-            { name: 'GPT-5.4', category: 'text', provider: 'OpenAI' },
-            { name: 'Claude 4 Opus', category: 'text', provider: 'Anthropic' },
-            { name: 'Sora 2 Pro', category: 'video', provider: 'OpenAI' },
-            { name: 'Veo 3.1', category: 'video', provider: 'Google' },
-            { name: 'Grok 3', category: 'text', provider: 'xAI' }
-        ]
-    },
-    'gemini-3-pro': {
-        id: 'gemini-3-pro',
-        title: 'Gemini 3 Pro - Our Most Intelligent Model yet',
-        metaDescription: 'Experience Gemini 3 Pro with state-of-the-art reasoning to help you learn, build, and plan anything.',
-        description: 'Gemini 3 Pro is our most intelligent and capable reasoning model, built to solve humanity\'s toughest challenges in science, coding, and logical planning. With a massive 1M+ token context window and frontier-level multimodal understanding, it acts as a deep research partner that analyzes entire codebases and massive datasets with pinpoint accuracy and robust procedural reasoning.',
-        logo: {
-            src: '/gemini.svg',
-            alt: 'Gemini Logo'
-        },
-        hero: {
-            title: 'Gemini 3 Pro \n\our most intelligent model yet',
-            subtitle: 'Unlocking human potential through scalable AI',
-            footerLines: [
-                'Gemini 3 Pro models are available in many FOTOhub tools.',
-                'To use them, please log in to your user account.'
-            ]
-        },
-        bubble: {
-            logoSrc: '/gemini.svg',
-            title: 'A Smarter Model',
-            desc: 'Introducing our most intelligent model yet. With state-of-the-art reasoning to help you learn, build, and plan anything.'
-        },
-        models: [
-            { name: 'Gemini 3 Pro', badge: 'Intelligence', icon: '/gemini.svg' },
-            { name: 'Gemini 3 Flash', badge: 'Fast', icon: '/gemini.svg' },
-            { name: 'Gemini 3 Deep Think', badge: 'Reasoning', icon: '/gemini.svg' },
-            { name: 'Nano Banana 2', badge: 'Creative', icon: '/gemini.svg' }
-        ],
-        tips: [
-            {
-                prompt: "Show me how Gemini 3 Flash can generate a creative UI in a spark.",
-                title: "Creative UI in a spark",
-                info: "Generate new UIs instantly, explore creative variations, and interact in near real-time to have it come up with best UI outcomes, all with one click.",
-                energy: "High Speed",
-                energyPoints: [10, 80, 20, 90, 30, 85, 40, 95, 20, 90],
-                bgColor: "#f0f7ff",
-                textColor: "#000",
-                headerCol: "rgba(66, 133, 244, 0.08)",
-                codeSnippet: "export function App() {\n  return (\n    <div className=\"p-8 bg-blue-50\">\n      <h1 className=\"text-4xl font-bold\">Instant UI</h1>\n      <button className=\"mt-4 px-6 py-2 bg-blue-600 text-white rounded-full\">\n        Generated in 0.2s\n      </button>\n    </div>\n  );\n}",
-                mediaType: 'code'
-            },
-            {
-                prompt: "Gemini 3 Pro: Turn treasured recipes into shareable family cookbooks.",
-                title: "Multimodal Synthesis",
-                info: "Gemini 3 seamlessly synthesizes information across text, images, video, audio, and even code to help you learn and master new material.",
-                energy: "Complex",
-                energyPoints: [50, 60, 45, 75, 55, 65, 40, 80, 60, 70],
-                bgColor: "#fffaf0",
-                textColor: "#000",
-                headerCol: "rgba(251, 188, 5, 0.08)",
-                videoSrc: "/see-old-sailor.mp4",
-                mediaType: 'video'
-            },
-            {
-                prompt: "Interact with complex topics like RNA transcription using Gemini 3's reasoning.",
-                title: "Unprecedented Nuance",
-                info: "Gemini 3’s state-of-the-art reasoning provides unprecedented nuance and depth for understanding the world's most complex technical topics.",
-                energy: "Deep Think",
-                energyPoints: [20, 25, 22, 28, 20, 24, 22, 30, 25, 20],
-                bgColor: "#f5f5f5",
-                textColor: "#000",
-                headerCol: "rgba(0, 0, 0, 0.05)",
-                videoSrc: "/cyberpunk-car.mp4",
-                mediaType: 'video'
-            },
-            {
-                prompt: "Code a 3D visualization of the universe with Gemini 3 Pro and vibe coding.",
-                title: "A leap in vibe coding",
-                info: "See how it codes a seamless 3D journey through the scale of the universe, demonstrating a massive leap in 'vibe coding' performance.",
-                energy: "Agentic",
-                energyPoints: [80, 85, 90, 88, 92, 95, 98, 100, 95, 98],
-                bgColor: "#000",
-                textColor: "#fff",
-                headerCol: "rgba(255, 255, 255, 0.1)",
-                codeSnippet: "const universe = new Universe({\n  stars: 1000000,\n  nebulae: true,\n  blackHoles: 'vibe-calibrated'\n});\n\nuniverse.animate('cosmic-journey');",
-                mediaType: 'code'
-            }
-        ],
-        benefits: [
-            { title: 'Frontier Reasoning', desc: 'Superior problem-solving capabilities for complex logic, math, and scientific challenges.' },
-            { title: 'Multimodal Excellence', desc: 'Seamlessly processes text, audio, images, video, and code repositories in a single stream.' },
-            { title: '1M Context Window', desc: 'Industry-leading ability to recall and analyze information from massive datasets and long documents.' },
-            { title: 'Agentic Native', desc: 'Built from the ground up to power autonomous agents with robust tool use and function calling.' },
-            { title: 'SWE-Bench Certified', desc: 'Top-tier performance in software engineering tasks, enabling efficient autonomous coding.' }
-        ],
-        spec: {
-            releaseDate: 'Feb 19, 2026',
-            provider: 'Google',
-            type: 'Reasoning / Multimodal',
-            status: 'Preview',
-            speed: 5,
-            contextWindow: '1M - 2M Tokens',
-            featureTiles: [
-                { title: 'Pure Intelligence', desc: 'Unlocking human potential through scalable AI metrics.' },
-                { title: 'Multimodal King', desc: 'Understanding any input: text, audio, images, repo-wide code.' }
-            ]
-        },
-        explore: [
-            { name: 'Gemini 3.1 Pro', category: 'text', provider: 'Google' },
-            { name: 'GPT-5.4', category: 'text', provider: 'OpenAI' },
-            { name: 'Claude 4 Opus', category: 'text', provider: 'Anthropic' },
-            { name: 'Sora 2 Pro', category: 'video', provider: 'OpenAI' },
-            { name: 'Veo 3.1', category: 'video', provider: 'Google' },
-            { name: 'Grok 3', category: 'text', provider: 'xAI' }
+            { name: 'DALL·E 3', category: 'image', provider: 'OpenAI' }
         ]
     },
     'gemini-3.1-pro': {
         id: 'gemini-3.1-pro',
-        title: 'Gemini 3.1 Pro - Frontier AI Reasoning',
-        metaDescription: 'Discover the reasoning powerhouse: Gemini 3.1 Pro, optimized for software engineering and complex agentic workflows.',
-        description: 'Gemini 3.1 Pro elevates agentic workflows with a focus on software engineering and complex procedural logic. It is optimized for tool utilization, long-context coherence, and minimal hallucination. Whether performing deep architectural audits or managing multi-step reasoning loops, 3.1 Pro provides the high-precision focus required for professional-grade SWE-Bench tasks and autonomous system management.',
-        logo: { src: '/gemini.svg', alt: 'Gemini Logo' },
+        title: 'Gemini 3.1 Pro - Google Frontier AI Reasoning & Agentic Workflows',
+        metaDescription: 'Discover Gemini 3.1 Pro by Google, the powerhouse for software engineering and long-context agentic workflows with a 1M token window.',
+        canonical: 'https://fotohub.app/gemini-3.1-pro',
+        ogTitle: 'Gemini 3.1 Pro: The Reasoning Powerhouse',
+        ogDescription: 'Google\'s best model for complex coding and agentic tasks. 1M context and unmatched fidelity.',
+        description: 'Gemini 3.1 Pro is Google\'s most sophisticated reasoning model, specifically engineered to power the next generation of agentic workflows and software engineering tasks. Built on a refined multimodal architecture, it excels at managing complex, multi-step reasoning loops with a focus on tool utilization and high-precision instruction following. With its massive 1 million token context window, Gemini 3.1 Pro can maintain deep coherence across entire project ecosystems, performing comprehensive architectural audits and security checks with pinpoint accuracy. It is designed to minimize hallucinations while maximizing logical output, making it the preferred choice for professional-grade SWE-Bench tasks, deep research, and the management of autonomous enterprise systems. Gemini 3.1 Pro represents the pinnacle of Google\'s frontier research, providing a dependable and highly capable partner for the most demanding digital challenges. It continuously learns from massive datasets to provide the most current and contextually relevant insights across all professional domains.',
+        specIntro: 'Gemini 3.1 Pro leverages a proprietary Mixture-of-Experts (MoE) architecture that has been fine-tuned for high-fidelity reasoning and tool-calling accuracy. The 1-million token context window is supported by a state-of-the-art retrieval-augmented generation (RAG) system that allows for near-instantaneous access to any part of the ingested data without significant latency. The model\'s native multimodality is integrated at the foundational level, allowing for cross-domain reasoning where text, code, and visual data are processed in a single, unified cognitive space, ensuring maximum instruction following and minimal cognitive drift during long-horizon tasks.',
+        logo: { src: '/gemini.svg', alt: 'Google Gemini Logo' },
         hero: {
             title: 'Gemini 3.1 Pro \n\nThe Reasoning Frontier',
             subtitle: 'Software engineering & agentic excellence',
@@ -1064,7 +810,7 @@ export const PAGES_DATA: Record<string, AIConfig> = {
         bubble: {
             logoSrc: '/gemini.svg',
             title: 'Pro-Grade Logic',
-            desc: 'A smarter model designed for complex problem-solving. It excels in vibe coding, high-precision reasoning, and dependable software engineering tasks.'
+            desc: 'Gemini 3.1 Pro is a smarter, more focused model designed for high-precision problem-solving. It excels in complex "vibe coding" tasks, high-fidelity software engineering, and dependable agentic workflows, offering a 1 million token context window that allows it to maintain perfect coherence across vast amounts of data and long-term project goals. It is the cornerstone of the Google AI ecosystem, designed to act as a reliable cognitive engine for professional builders.'
         },
         models: [
             { name: 'Gemini 3.1 Pro', badge: 'Frontier', icon: '/gemini.svg' },
@@ -1072,9 +818,9 @@ export const PAGES_DATA: Record<string, AIConfig> = {
         ],
         tips: [
             {
-                prompt: "Prompt: Analyze this entire codebase and identify potential race conditions in the polling logic.",
-                title: "Agentic Analysis",
-                info: "Gemini 3.1 Pro can ingest 1M+ tokens. Paste entire modules to get deep, context-aware architectural feedback and security audits.",
+                prompt: "Analyze this entire codebase and identify potential race conditions in the polling logic.",
+                title: "Deep Repository Analysis",
+                info: "Gemini 3.1 Pro can ingest 1M+ tokens. Paste entire modules to get context-aware architectural feedback, identify subtle bugs, and perform comprehensive security audits with high instruction fidelity.",
                 energy: "Deep Analytical",
                 energyPoints: [50, 52, 55, 60, 65, 70, 75, 80, 85, 90],
                 bgColor: "#f8f9fa",
@@ -1082,50 +828,29 @@ export const PAGES_DATA: Record<string, AIConfig> = {
                 headerCol: "rgba(66, 133, 244, 0.05)",
                 codeSnippet: "function auditSecurity(code) {\n  // Analyzing multi-step workflows...\n  return deepIntelligence.detectVulnerabilities(code);\n}",
                 mediaType: 'code'
-            },
-            {
-                prompt: "Gemini 3.1 Pro: Explain the quantum decoherence in the context of holographic principle.",
-                title: "Academic Excellence",
-                info: "Pro-grade reasoning for complex theoretical physics. Gemini 3.1 Pro provides cited, step-by-step explanations for PhD-level inquiries.",
-                energy: "High Reasoning",
-                energyPoints: [30, 35, 32, 38, 30, 34, 32, 40, 35, 30],
-                bgColor: "#fff",
-                textColor: "#000",
-                headerCol: "rgba(0, 0, 0, 0.05)",
-                videoSrc: "/cyberpunk-car.mp4",
-                mediaType: 'video'
-            },
-            {
-                prompt: "Debug the memory leak in this C++ raytracer and suggest a smart pointer architecture.",
-                title: "SWE-Bench Champion",
-                info: "Leading performance in real-world software engineering benchmarks. Flash-lite speeds with Pro-grade logical depth.",
-                energy: "Technical Focus",
-                energyPoints: [70, 75, 72, 80, 70, 74, 72, 85, 75, 70],
-                bgColor: "#f1f3f4",
-                textColor: "#000",
-                headerCol: "rgba(66, 133, 244, 0.08)",
-                codeSnippet: "std::unique_ptr<Scene> optimizeMemory(Scene* legacy) {\n  // Detecting leak in raw pointer tree...\n  return std::make_unique<Scene>(std::move(*legacy));\n}",
-                mediaType: 'code'
-            },
-            {
-                prompt: "Create a detailed technical roadmap for a distributed blockchain architecture.",
-                title: "Strategic Planning",
-                info: "Synthesize complex requirements into a structured roadmap with milestones, trade-offs, and risk assessments.",
-                energy: "Managerial AI",
-                energyPoints: [40, 45, 42, 50, 40, 44, 42, 55, 45, 40],
-                bgColor: "#e8f0fe",
-                textColor: "#000",
-                headerCol: "rgba(25, 103, 210, 0.08)",
-                videoSrc: "/see-old-sailor.mp4",
-                mediaType: 'video'
             }
         ],
         benefits: [
-            { title: 'Software Engineering', desc: 'Leading performance in coding tasks and complex technical documentation.' },
-            { title: 'Massive Scaling', desc: 'Efficiently scales from simple snippets to entire repository-level reasoning.' },
-            { title: 'Tool Utilization', desc: 'Exceptional instruction following for complex API and function call workflows.' },
-            { title: 'High Fidelity', desc: 'Minimal hallucination rate in data-intensive and logical analysis tasks.' },
-            { title: 'Long Context', desc: 'Retains deep context over 1M tokens for unprecedented project-wide coherence.' }
+            {
+                title: 'Autonomous Coding Leader',
+                desc: 'Gemini 3.1 Pro is specifically optimized for professional software engineering tasks. It consistently achieves leading results on real-world benchmarks, demonstrating an ability to debug complex systems, suggest architectural improvements, and write clean, production-ready code. Its deep understanding of system dependencies makes it an invaluable tool for developers looking to accelerate their workflow without compromising on quality or security. It acts as an integrated part of the development cycle, anticipating needs and providing solutions before problems arise and saving thousands of engineering hours.'
+            },
+            {
+                title: '1M Token Context Mastery',
+                desc: 'The model\'s industry-leading 1 million token context window allows it to retain and analyze enormous amounts of information simultaneously. Whether you are reviewing an entire repository, a massive legal contract, or a year\'s worth of research papers, Gemini 3.1 Pro maintains perfect situational awareness. This allows for more coherent summaries, more accurate cross-referencing, and a deeper level of insight than models with smaller context capacities. You can trust the model to remember connections between the first and last pages of even the largest documents without loss of detail.'
+            },
+            {
+                title: 'High-Fidelity Reasoner',
+                desc: 'Engineered to minimize hallucinations, Gemini 3.1 Pro provides a highly dependable output for data-intensive and logical analysis tasks. It follows complex instructions with extreme fidelity, ensuring that conclusions are based strictly on provided data and logical principles. This makes it an essential tool for high-stakes environments where factual accuracy and robust procedural reasoning are the primary requirements. The model provides clear, cited responses that allow users to verify information quickly and easily across many domains and languages.'
+            },
+            {
+                title: 'Exceptional Tool Utilization',
+                desc: 'Gemini 3.1 Pro is designed from the ground up to interact with external tools and APIs with high precision. It can generate accurate function calls, manage multi-step tool workflows, and synthesize outputs from various external sources into a single, coherent response. This capability is at the heart of its agentic power, allowing it to act as a central controller for complex, automated digital processes. It handles the nuances of API calls and data formatting with the precision of a human developer and the speed of a machine.'
+            },
+            {
+                title: 'Unified Multimodal Graph',
+                desc: 'As a native multimodal model, Gemini 3.1 Pro processes text, images, video, and audio as a single, unified language. This allows for deep cross-domain reasoning, such as explaining a complex diagram, summarizing a technical video, or identifying patterns across various media types. This holistic understanding provides a more human-like intuition and a more versatile toolset for solving diverse, real-world problems. It bridges the gap between different data formats, providing a complete picture of complex challenges and enabling deeper human-machine collaboration.'
+            }
         ],
         spec: {
             releaseDate: 'February 19, 2026',
@@ -1135,709 +860,17 @@ export const PAGES_DATA: Record<string, AIConfig> = {
             speed: 4,
             contextWindow: '1M Tokens',
             featureTiles: [
-                { title: 'Coding Leader', desc: 'Our best model for complex software engineering and debugging.' },
-                { title: 'Agentic Core', desc: 'Powers autonomous workflows with high instruction fidelity.' }
-            ]
-        },
-        explore: [
-            { name: 'Gemini 3.1 Pro', category: 'text' },
-            { name: 'Gemini 3 Deep Think', category: 'text' },
-            { name: 'Nano Banana 2', category: 'image' },
-            { name: 'Gemini 3 Flash', category: 'text' }
-        ]
-    },
-    'gemini-3-flash': {
-        id: 'gemini-3-flash',
-        title: 'Gemini 3 Flash - Intelligence at Speed',
-        metaDescription: 'Frontier intelligence with ultra-low latency. Gemini 3 Flash is built for high-volume, speed-critical AI applications.',
-        description: 'Gemini 3 Flash is engineered for ultra-low latency without compromising on logical depth. Designed for high-volume, real-time applications, it powers instant UI prototyping, rapid-fire transcription, and fluid multimodal chat. Flash delivers professional-grade intelligence at the industry\'s most efficient price points, making it the perfect choice for scalable, speed-critical agentic interactions.',
-        logo: { src: '/gemini.svg', alt: 'Gemini Logo' },
-        hero: {
-            title: 'Gemini 3 Flash \n\nIntelligence at Speed',
-            subtitle: 'Low latency, high volume, pro results',
-            footerLines: [
-                '3x faster than previous Flash models.',
-                'Exceptional performance for agentic coding and real-time interaction.'
-            ]
-        },
-        bubble: {
-            logoSrc: '/gemini.svg',
-            title: 'Flash Performance',
-            desc: 'Engineering pro-grade reasoning into a lightning-fast model. Perfect for real-time transcription, chat, and rapid code iterations.'
-        },
-        models: [
-            { name: 'Gemini 3 Flash', badge: 'Fastest', icon: '/gemini.svg' },
-            { name: 'Gemini 3.1 Flash-Lite', badge: 'Efficient', icon: '/gemini.svg' }
-        ],
-        tips: [
-            {
-                prompt: "Generate a fully functional React Navbar component with mobile hamburger menu and transitions.",
-                title: "Instant UI Prototyping",
-                info: "Leverage Flash for near-instant creative feedback. See how it codes complex interactive components in milliseconds.",
-                energy: "Flash Speed",
-                energyPoints: [10, 80, 10, 90, 10, 95, 10, 90, 10, 80],
-                bgColor: "#e3f2fd",
-                textColor: "#000",
-                headerCol: "rgba(33, 150, 243, 0.1)",
-                codeSnippet: `import React, { useState } from 'react';\n\nexport const Navbar = () => {\n  const [isOpen, setIsOpen] = useState(false);\n  return (\n    <nav className="flex items-center justify-between p-4 bg-white shadow">\n      <div className="text-xl font-bold">Brand</div>\n      <button onClick={() => setIsOpen(!isOpen)} className="lg:hidden">\n        {isOpen ? 'Close' : 'Menu'}\n      </button>\n      <ul className={\`lg:flex \${isOpen ? 'block' : 'hidden'}\`}>\n        <li className="mx-2">Home</li>
-        <li className="mx-2">About</li>\n      </ul>\n    </nav>\n  );\n};`,
-                mediaType: 'code'
-            },
-            {
-                prompt: "Interact with complex topics like RNA transcription using Gemini 3's reasoning.",
-                title: "Unprecedented Nuance",
-                info: "Gemini 3’s state-of-the-art reasoning provides unprecedented nuance and depth for understanding the world's most complex technical topics.",
-                energy: "Deep Think",
-                energyPoints: [20, 25, 22, 28, 20, 24, 22, 30, 25, 20],
-                bgColor: "#f5f5f5",
-                textColor: "#000",
-                headerCol: "rgba(0, 0, 0, 0.05)",
-                videoSrc: "/cyberpunk-car.mp4",
-                mediaType: 'video'
-            },
-            {
-                prompt: "Gemini 3 Pro: Turn treasured recipes into shareable family cookbooks.",
-                title: "Multimodal Synthesis",
-                info: "Gemini 3 seamlessly synthesizes information across text, images, video, audio, and even code to help you learn and master new material.",
-                energy: "Complex",
-                energyPoints: [50, 60, 45, 75, 55, 65, 40, 80, 60, 70],
-                bgColor: "#fffaf0",
-                textColor: "#000",
-                headerCol: "rgba(251, 188, 5, 0.08)",
-                videoSrc: "/see-old-sailor.mp4",
-                mediaType: 'video'
-            },
-            {
-                prompt: "Code a 3D visualization of the universe with Gemini 3 Pro and vibe coding.",
-                title: "A leap in vibe coding",
-                info: "See how it codes a seamless 3D journey through the scale of the universe, demonstrating a massive leap in 'vibe coding' performance.",
-                energy: "Agentic",
-                energyPoints: [80, 85, 90, 88, 92, 95, 98, 100, 95, 98],
-                bgColor: "#000",
-                textColor: "#fff",
-                headerCol: "rgba(255, 255, 255, 0.1)",
-                codeSnippet: "const universe = new Universe({\n  stars: 1000000,\n  nebulae: true,\n  blackHoles: 'vibe-calibrated'\n});\n\nuniverse.animate('cosmic-journey');",
-                mediaType: 'code'
-            }
-        ],
-        benefits: [
-            { title: 'Ultra-Low Latency', desc: 'Designed for real-time interaction where every millisecond counts.' },
-            { title: 'Multimodal Audio', desc: 'Processes audio and transcribes in 11+ languages with high precision.' },
-            { title: 'Massive Throughout', desc: 'Ideal for high-volume developer workloads and content moderation.' },
-            { title: 'Contextual Recall', desc: 'Efficiently recalls details from up to 1M tokens of history.' },
-            { title: 'Cost Optimized', desc: 'Pro-grade intelligence at the industry\'s most efficient price points.' }
-        ],
-        spec: {
-            releaseDate: 'March 3, 2026',
-            provider: 'Google DeepMind',
-            type: 'Fast Multimodal',
-            status: 'Active',
-            speed: 5,
-            contextWindow: '1M Tokens',
-            featureTiles: [
-                { title: 'Speed of Light', desc: 'Low latency, high volume, pro results for real-time agents.' },
-                { title: 'Efficiency Leader', desc: 'Best-in-class performance-to-cost ratio for massive workloads.' }
-            ]
-        },
-        explore: [
-            { name: 'Gemini 3 Flash', category: 'text' },
-            { name: 'Gemini 3.1 Pro', category: 'text' },
-            { name: 'Gemini 3 Deep Think', category: 'text' },
-            { name: 'Nano Banana 2', category: 'image' }
-        ]
-    },
-    'gemini-3-deep-think': {
-        id: 'gemini-3-deep-think',
-        title: 'Gemini 3 Deep Think - Breakthrough Reasoning',
-        metaDescription: 'Push the boundaries of problem solving with Gemini 3 Deep Think. Designed for scientific rigor and logical depth.',
-        description: 'Gemini 3 Deep Think provides unrivaled mathematical rigor and physical accuracy for scientific breakthroughs. It breaks from traditional predictive loops to prioritize structured steps of thought, validating every logical move before presenting a solution. This model excels in PhD-level theoretical physics, formal mathematical proofs, and cryptographic analysis where zero-error tolerance is the essential standard.',
-        logo: { src: '/gemini.svg', alt: 'Gemini Logo' },
-        hero: {
-            title: 'Gemini 3 Deep Think \n\nUnrivaled Rigor',
-            subtitle: 'Solving Humanity\'s toughest mathematical problems',
-            footerLines: [
-                'Gold medal-level performance in International Math Olympiad.',
-                'Extended logical processing steps for breakthrough scientific research.'
-            ]
-        },
-        bubble: {
-            logoSrc: '/gemini.svg',
-            title: 'Reasoning Over Speed',
-            desc: 'Deep Think prioritizes accuracy and logical depth. It breaks challenges into structured steps, validating every move before presenting a solution.'
-        },
-        models: [
-            { name: 'Gemini 3 Deep Think', badge: 'Reasoning', icon: '/gemini.svg' },
-            { name: 'DeepMind AlphaProof', badge: 'Expert', icon: '/gemini.svg' }
-        ],
-        tips: [
-            {
-                prompt: "Solve the remaining steps for this fluid dynamics equation using PhD-level rigor.",
-                title: "Structured Chains of Thought",
-                info: "Use Deep Think for tasks that require zero-hallucination. It will spend more time 'thinking' to find the most mathematically sound path.",
-                energy: "Max Rigor",
-                energyPoints: [20, 20, 25, 25, 30, 30, 25, 25, 20, 20],
-                bgColor: "#f3e5f5",
-                textColor: "#000",
-                headerCol: "rgba(156, 39, 176, 0.1)",
-                codeSnippet: `// Step 1: Initialize the Navier-Stokes variables\n// Step 2: Apply the Divergence-Free Constraint\n// Step 3: Solve for Pressure using Poisson's Equation\n// Step 4: Validate the Reynolds Number at boundaries...\n\nfunction solveFluidDynamics(mesh, params) {\n  // Deep reasoning initiated...\n  return mesh.apply(navierStokesSolver);\n}`,
-                mediaType: 'code'
-            },
-            {
-                prompt: "Prove the Riemann Hypothesis assuming the existence of L-functions.",
-                title: "Mathematical Proof",
-                info: "Deep Think can generate formal proofs in Lean or LaTeX, providing step-by-step logical verification for frontier mathematics.",
-                energy: "Logical Abyss",
-                energyPoints: [10, 15, 12, 18, 10, 14, 12, 20, 15, 10],
-                bgColor: "#fff",
-                textColor: "#000",
-                headerCol: "rgba(0, 0, 0, 0.05)",
-                videoSrc: "/cyberpunk-car.mp4",
-                mediaType: 'video'
-            },
-            {
-                prompt: "Design a quantum-resistant cryptographic protocol for distributed ledgers.",
-                title: "Complex Security",
-                info: "Thinking through multi-layered security architectures where every trade-off is analyzed for long-term cryptographic stability.",
-                energy: "Deep Security",
-                energyPoints: [40, 45, 42, 50, 40, 44, 42, 55, 45, 40],
-                bgColor: "#f8f0ff",
-                textColor: "#000",
-                headerCol: "rgba(156, 39, 176, 0.08)",
-                codeSnippet: "function generateKey(entropy) {\n  // Lattice-based cryptography reasoning...\n  return deepThink.secureKey(entropy);\n}",
-                mediaType: 'code'
-            },
-            {
-                prompt: "Research the genetic markers for extreme longevity in deep-sea organisms.",
-                title: "Genetic Analysis",
-                info: "Ingesting massive biological datasets to find correlations that require human-like intuition and scientific deduction.",
-                energy: "Bio Research",
-                energyPoints: [30, 32, 35, 38, 40, 42, 45, 48, 50, 52],
-                bgColor: "#f0f4f8",
-                textColor: "#000",
-                headerCol: "rgba(0, 0, 0, 0.05)",
-                videoSrc: "/see-old-sailor.mp4",
-                mediaType: 'video'
-            }
-        ],
-        benefits: [
-            { title: 'Scientific Accuracy', desc: 'Engineered for tasks requiring strict adherence to logical and physical laws.' },
-            { title: 'Chain-of-Thought', desc: 'Exposes internal reasoning steps, ensuring every conclusion is verifiable.' },
-            { title: 'Zero Hallucination', desc: 'Internal validation loops minimize errors in complex data processing.' },
-            { title: 'Math Excellence', desc: 'World-leading performance on IMO and university-level mathematics.' },
-            { title: 'Research Partner', desc: 'Acts as an expert collaborator for advanced R&D and engineering.' }
-        ],
-        spec: {
-            releaseDate: 'December 2025',
-            provider: 'Google DeepMind',
-            type: 'Advanced Reasoning',
-            status: 'Active',
-            speed: 2,
-            featureTiles: [
-                { title: 'Zero Hallucination', desc: 'Designed for zero-error tolerance in scientific research.' },
-                { title: 'Logical Depth', desc: 'Prioritizes reasoning over speed for complex breakthroughs.' }
-            ]
-        },
-        explore: [
-            { name: 'Gemini 3 Deep Think', category: 'text' },
-            { name: 'Gemini 3.1 Pro', category: 'text' },
-            { name: 'Gemini 3 Flash', category: 'text' },
-            { name: 'Veo 3.1', category: 'video' }
-        ]
-    },
-    'gemini-3.1': {
-        id: 'gemini-3.1',
-        title: 'Gemini 3.1 - Standard Intelligence',
-        metaDescription: 'The standard Gemini 3.1 model, balancing speed, reasoning, and multimodal capabilities for everyday brilliance.',
-        description: 'Gemini 3.1 is our balanced foundation for everyday brilliance, delivering reliable intelligence across all task domains. It masters the intersection of speed and reasoning, making it ideal for content summarization, multimodal search, and intuitive user interface generation. 3.1 represents a grounded, reliable partner for developers and creative professionals seeking consistency across various project types.',
-        logo: { src: '/gemini.svg', alt: 'Gemini Logo' },
-        hero: {
-            title: 'Gemini 3.1 \n\nIntegrated Brilliance',
-            subtitle: 'Our balanced foundation for all tasks',
-            footerLines: [
-                'Faster and more capable than Gemini 2.5.',
-                'Native multimodal support across text, vision, and audio.'
-            ]
-        },
-        bubble: {
-            logoSrc: '/gemini.svg',
-            title: 'Reliable Intelligence',
-            desc: 'Gemini 3.1 delivers a consistent and grounded experience, making it the perfect choice for content moderation, translation, and user interface generation.'
-        },
-        models: [
-            { name: 'Gemini 3.1', badge: 'Standard', icon: '/gemini.svg' },
-            { name: 'Gemini 3.1 Flash-Lite', badge: 'Lite', icon: '/gemini.svg' }
-        ],
-        tips: [
-            {
-                prompt: "Write a summary of the latest AI trends in 2026.",
-                title: "Daily Productivity",
-                info: "Gemini 3.1 is your everyday companion for drafting, summarizing, and brainstorming.",
-                energy: "Standard",
-                energyPoints: [40, 45, 42, 48, 50, 52, 55, 58, 60, 62],
-                bgColor: "#f0f4f8",
-                textColor: "#000",
-                headerCol: "rgba(0,0,0,0.05)",
-                videoSrc: "/cyberpunk-car.mp4",
-                mediaType: 'video'
-            },
-            {
-                prompt: "Format this CSV data into a clean JSON structure.",
-                title: "Data Utility",
-                info: "Efficient data transformations for developers and analysts.",
-                energy: "Utility",
-                energyPoints: [10, 80, 20, 90, 30, 85, 40, 95, 20, 90],
-                bgColor: "#fff",
-                textColor: "#000",
-                headerCol: "rgba(0, 0, 0, 0.05)",
-                codeSnippet: "const data = csv.map(row => ({\n  id: row[0],\n  value: row[1]\n}));",
-                mediaType: 'code'
-            },
-            {
-                prompt: "Plan a 3-day itinerary for a creative retreat in Iceland.",
-                title: "Creative Planning",
-                info: "From travel to work-sessions, Gemini 3.1 helps you organize your life.",
-                energy: "Planning",
-                energyPoints: [50, 60, 45, 75, 55, 65, 40, 80, 60, 70],
-                bgColor: "#fffaf0",
-                textColor: "#000",
-                headerCol: "rgba(251, 188, 5, 0.08)",
-                videoSrc: "/see-old-sailor.mp4",
-                mediaType: 'video'
-            },
-            {
-                prompt: "Code a simple countdown timer in Python.",
-                title: "Code Assistance",
-                info: "Reliable coding help for beginners and pros alike.",
-                energy: "Fast Code",
-                energyPoints: [80, 85, 90, 88, 92, 95, 98, 100, 95, 98],
-                bgColor: "#000",
-                textColor: "#fff",
-                headerCol: "rgba(255, 255, 255, 0.1)",
-                codeSnippet: "import time\nfor i in range(10, 0, -1):\n  print(i)\n  time.sleep(1)",
-                mediaType: 'code'
-            }
-        ],
-        benefits: [
-            { title: 'Balanced IQ', desc: 'Powerful enough for research, fast enough for production chatbots.' },
-            { title: 'Wide Availability', desc: 'Accessible via the Gemini app, Search, and AI Studio for all users.' },
-            { title: 'Flash Integration', desc: 'Built on the latest Flash architecture for efficient, sustainable AI compute.' }
-        ],
-        spec: {
-            releaseDate: 'March 3, 2026',
-            provider: 'Google DeepMind',
-            type: 'Multimodal',
-            status: 'Active',
-            speed: 4,
-            contextWindow: '1M Tokens',
-            featureTiles: [
-                { title: 'Daily Partner', desc: 'The most balanced model for your everyday productivity.' },
-                { title: 'Multimodal Native', desc: 'See, hear, and speak with high fidelity and low latency.' }
-            ]
-        },
-        explore: [
-            { name: 'Gemini 3.1', category: 'text' },
-            { name: 'Gemini 3.1 Pro', category: 'text' },
-            { name: 'Nano Banana 2', category: 'image' },
-            { name: 'Veo 3.1', category: 'video' }
-        ]
-    },
-    'imagen-3': {
-        id: 'imagen-3',
-        title: 'Imagen 3 - High Quality Image Generation',
-        metaDescription: 'Experience Google\'s highest quality text-to-image model. Imagen 3 delivers incredible detail and photorealism.',
-        description: 'Imagen 3 is Google\'s highest quality text-to-image model, delivering incredible detail and photorealism with significantly improved prompt adherence. It excels at complex lighting, reflection mapping, and accurate text rendering within 3D scenes. Powered by SynthID for responsible watermarking, Imagen 3 masters every artistic style from oil paintings to hyper-realistic 8K photography.',
-        logo: { src: '/gemini.svg', alt: 'Gemini Logo' },
-        hero: {
-            title: 'Imagen 3 \n\Photorealism Redefined',
-            subtitle: 'Stunning visuals with simple prompts',
-            footerLines: [
-                'Leading the industry in photorealistic image synthesis.',
-                'Exceptional prompt adherence and text rendering.'
-            ]
-        },
-        bubble: {
-            logoSrc: '/gemini.svg',
-            title: 'Visual Excellence',
-            desc: 'Google\'s highest quality text-to-image model. It delivers incredible detail, photorealism, and much better prompt adherence than before.'
-        },
-        models: [
-            { name: 'Imagen 3', badge: 'Flagship', icon: '/gemini.svg' },
-            { name: 'Imagen 3.1', badge: 'Advanced', icon: '/gemini.svg' }
-        ],
-        tips: [
-            {
-                prompt: "Prompt: A photorealistic portrait of an astronaut on a jungle planet. Reflections of exotic bioluminescent flora are visible in the visor.",
-                title: "Extreme Detail",
-                info: "Imagen 3 excels at complex lighting and reflections. Use detailed descriptions of environments for best results.",
-                energy: "High Detail",
-                energyPoints: [30, 35, 32, 38, 30, 34, 32, 40, 35, 30],
-                bgColor: "#f8f9fa",
-                textColor: "#000",
-                headerCol: "rgba(66, 133, 244, 0.05)",
-                videoSrc: "/cyberpunk-car.mp4",
-                mediaType: 'video'
-            },
-            {
-                prompt: "Prompt: A close up of a retro typewriter. The paper says 'The Era of Gemini'. Soft morning light.",
-                title: "Text Rendering",
-                info: "Leading the industry in accurate text rendering within complex 3D scenes.",
-                energy: "Typography",
-                energyPoints: [20, 25, 22, 28, 20, 24, 22, 30, 25, 20],
-                bgColor: "#fff",
-                textColor: "#000",
-                headerCol: "rgba(0, 0, 0, 0.05)",
-                videoSrc: "/see-old-sailor.mp4",
-                mediaType: 'video'
-            },
-            {
-                prompt: "Prompt: A blueprint of a futuristic city in neon blue ink on black paper.",
-                title: "Style Adherence",
-                info: "From blueprints to oil paintings, Imagen 3 follows style prompts with high fidelity.",
-                energy: "Style Locked",
-                energyPoints: [50, 60, 45, 75, 55, 65, 40, 80, 60, 70],
-                bgColor: "#000",
-                textColor: "#fff",
-                headerCol: "rgba(255, 255, 255, 0.1)",
-                videoSrc: "/cyberpunk-car.mp4",
-                mediaType: 'video'
-            },
-            {
-                prompt: "Code a gallery layout for displaying Imagen 3 AI art in 4K.",
-                title: "Creative Panels",
-                info: "Design beautiful galleries to showcase your high-resolution AI generations.",
-                energy: "Design",
-                energyPoints: [80, 85, 90, 88, 92, 95, 98, 100, 95, 98],
-                bgColor: "#f1f3f4",
-                textColor: "#000",
-                headerCol: "rgba(66, 133, 244, 0.08)",
-                codeSnippet: "const gallery = new ArtBoard({\n  layout: 'masonry',\n  resolution: '4k-ultra'\n});\n\ngallery.display(aiMasterpiece);",
-                mediaType: 'code'
-            }
-        ],
-        benefits: [
-            { title: 'Extreme Detail', desc: 'Highest resolution and clarity for every pixel in your generation.' },
-            { title: 'Better Adherence', desc: 'Understands complex prompts and spatial relationships more accurately.' },
-            { title: 'Artistic Range', desc: 'From oil paintings to 8k photorealism, Imagen 3 masters every style.' },
-            { title: 'Responsible AI', desc: 'Every image contains a SynthID watermark for secure and responsible usage.' },
-            { title: 'Fast Iteration', desc: 'Generate multiple professional-grade creative variations in under 4 seconds.' }
-        ],
-        spec: {
-            releaseDate: 'May 2024',
-            provider: 'Google DeepMind',
-            type: 'Text-to-Image',
-            status: 'Active',
-            speed: 5,
-            featureTiles: [
-                { title: 'Visual Frontier', desc: 'Our highest quality text-to-image model ever released.' },
-                { title: 'Safety First', desc: 'Powered by SynthID for responsible digital watermarking.' }
-            ]
-        },
-        explore: [
-            { name: 'Imagen 3', category: 'image' },
-            { name: 'Nano Banana 2', category: 'image' },
-            { name: 'Veo 3.1', category: 'video' },
-            { name: 'Gemini 3.1 Pro', category: 'text' }
-        ]
-    },
-    'nano-banana-2': {
-        id: 'nano-banana-2',
-        title: 'Nano Banana 2 - Flash Speed, Studio Quality',
-        metaDescription: 'Nano Banana 2 is the next step in AI image generation, offering 4K visual quality at accelerated speeds.',
-        description: 'Nano Banana 2 accelerates visual creativity with studio-quality 4K rendering at blistering speeds. Powered by Gemini 3 reasoning, it understands spatial geometry, professional lighting, and intricate textures with hyper-realistic fidelity. This model offers unmatched flexibility for cinematic storyboarding, ultra-wide concept exploration, and concept-accurate artistic generation in under two seconds.',
-        logo: { src: '/gemini.svg', alt: 'Gemini Logo' },
-        hero: {
-            title: 'Nano Banana 2 \n\nAccelerated Creativity',
-            subtitle: 'Professional visual quality at Flash speeds',
-            footerLines: [
-                'Nano Banana 2 integrates Gemini 3 intelligence for better prompt adherence.',
-                'Generate and edit 4K images in seconds.'
-            ]
-        },
-        bubble: {
-            logoSrc: '/gemini.svg',
-            title: 'Visual Excellence',
-            desc: 'Nano Banana 2 creates breathtaking 4K/2K visuals, now with real-time web knowledge to ensure every generated detail is contextually accurate.'
-        },
-        models: [
-            { name: 'Nano Banana 2', badge: 'New', icon: '/gemini.svg' },
-            { name: 'Nano Banana Pro', badge: 'Creative', icon: '/gemini.svg' },
-            { name: 'Imagen 3', badge: 'Standard', icon: '/gemini.svg' }
-        ],
-        tips: [
-            {
-                prompt: "Prompt: Studio portrait of a futuristic cyborg with intricate gold plating and glowing crystalline skin. 4K, ray tracing, sharp focus.",
-                title: "4K Studio Quality",
-                info: "Nano Banana 2 excels at lighting and surface textures. Use 'ray tracing' or 'studio lighting' for professional results in under 2 seconds.",
-                energy: "High Speed",
-                energyPoints: [80, 85, 90, 95, 98, 100, 95, 90, 85, 80],
-                bgColor: "#fff9e6",
-                textColor: "#000",
-                headerCol: "rgba(251, 192, 45, 0.1)",
-                imageSrc: "/cyberpunk_city_frame_1771961920732.png",
-                mediaType: 'image'
-            },
-            {
-                prompt: "Prompt: A lush, bioluminescent underwater garden with floating jellyfish and vibrant coral reefs. 21:9 aspect ratio.",
-                title: "Creative Flexibility",
-                info: "With native support for any aspect ratio, Nano Banana 2 is perfect for cinematic backgrounds and ultra-wide creative explorations.",
-                energy: "Vibrant",
-                energyPoints: [40, 60, 80, 40, 60, 80, 40, 60, 80, 50],
-                bgColor: "#e1f5fe",
-                textColor: "#000",
-                headerCol: "rgba(2, 136, 209, 0.1)",
-                imageSrc: "/forest_creature_frame_1771961947745.png",
-                mediaType: 'image'
-            },
-            {
-                prompt: "Prompt: A macro shot of a single drop of water falling onto a calm violet lake. Ripples spread out in perfect concentric circles. Soft bioluminescent glow from below.",
-                title: "Creative Geometry",
-                info: "Nano Banana 2 understands spatial geometry better than any previous creative model.",
-                energy: "Creative",
-                energyPoints: [50, 80, 60, 90, 70, 85, 60, 95, 50, 90],
-                bgColor: "#fffaf0",
-                textColor: "#000",
-                headerCol: "rgba(251, 188, 5, 0.08)",
-                videoSrc: "/cyberpunk-car.mp4",
-                mediaType: 'video'
-            },
-            {
-                prompt: "Prompt: A hyper-detailed portrait of an elderly watchmaker. Individual dust motes are visible in the shaft of morning light. Brushed brass and weathered leather textures.",
-                title: "Surface Texture",
-                info: "Leading texture synthesis for difficult materials like skin, metal, and fabric.",
-                energy: "High Fidelity",
-                energyPoints: [20, 25, 22, 28, 20, 24, 22, 30, 25, 20],
-                bgColor: "#f5f5f5",
-                textColor: "#000",
-                headerCol: "rgba(0, 0, 0, 0.05)",
-                videoSrc: "/see-old-sailor.mp4",
-                mediaType: 'video'
-            }
-        ],
-        benefits: [
-            { title: 'Flash Performance', desc: 'Accelerated processing for 4K/2K images, enabling near-instant creative feedback.' },
-            { title: 'World Knowledge', desc: 'Integrates real-time information and search insights to create contextually accurate visuals.' },
-            { title: 'Precise Text Rendering', desc: 'Direct control over embedded text, fonts, and styles for professional layouts.' },
-            { title: 'Hyper-Realism', desc: 'Unprecedented lighting accuracy and texture mapping for human and robot skin.' },
-            { title: 'Gemini 3 Guided', desc: 'Uses advanced reasoning to understand complex spatial prompts with infinite nuance.' }
-        ],
-        spec: {
-            releaseDate: 'May 2025',
-            provider: 'Google DeepMind',
-            type: 'Image Generation',
-            status: 'Active',
-            speed: 4,
-            featureTiles: [
-                { title: 'Creative Soul', desc: 'The most artistically inclined model in the Google Frontier.' },
-                { title: 'Spatial Expert', desc: 'Deep understanding of geometry, lighting, and composition.' }
-            ]
-        },
-        explore: [
-            { name: 'Nano Banana 2', category: 'image' },
-            { name: 'Gemini 3.1 Pro', category: 'text' },
-            { name: 'Veo 3.1', category: 'video' },
-            { name: 'Gemini 3 Flash', category: 'text' },
-            { name: 'Gemini 3.1', category: 'text' },
-            { name: 'MusicLM', category: 'audio' }
-        ]
-    },
-    'veo-3.1': {
-        id: 'veo-3.1',
-        title: 'Veo 3.1 - The Future of Cinema',
-        metaDescription: 'Veo 3.1 is our most advanced cinematic video generation model. Create cinema-quality 1080p clips with realistic physics.',
-        description: 'Veo 3.1 represents the next evolution in AI-driven cinematography, offering professional-grade video generation with unmatched realism and character consistency. It masters complex camera moves, cinematic lighting, and fluid dynamics, enabling creators to build deep narrative arcs with native synchronized audio. Veo 3.1 bridges the gap between simple text prompts and studio-quality 1080p filmmaking.',
-        logo: { src: '/gemini.svg', alt: 'Gemini Logo' },
-        hero: {
-            title: 'Veo 3.1 \n\nCinematic Evolution',
-            subtitle: 'Professional video generation at scale',
-            footerLines: [
-                'State-of-the-art cinematic lighting and movement.',
-                'Native synchronized audio synthesis.'
-            ]
-        },
-        bubble: {
-            logoSrc: '/gemini.svg',
-            title: 'Cinematic Flow',
-            desc: 'Veo 3.1 brings your vision to life with unprecedented realism. It understands complex camera moves, professional framing, and realistic character consistency.'
-        },
-        models: [
-            { name: 'Veo 3.1', badge: 'Active', icon: '/gemini.svg' },
-            { name: 'Veo 3', badge: 'Standard', icon: '/gemini.svg' }
-        ],
-        tips: [
-            {
-                prompt: "Veo 3.1: Generate a high-speed car chase sequence through a rainy Tokyo night.",
-                title: "Action Synthesis",
-                info: "Veo 3.1 excels at high-motion, rapid-cut action sequences with photorealistic lighting.",
-                energy: "Action Max",
-                energyPoints: [90, 95, 92, 98, 90, 94, 92, 100, 95, 98],
-                bgColor: "#000",
-                textColor: "#fff",
-                headerCol: "rgba(255, 255, 255, 0.1)",
-                videoSrc: "/cyberpunk-car.mp4",
-                mediaType: 'video'
-            },
-            {
-                prompt: "Veo 3.1: A 3D render of a futuristic watch mechanisms with extreme lighting.",
-                title: "Macro Photorealism",
-                info: "Extreme close-ups with lens-accurate depth of field and refraction effects.",
-                energy: "Macro Detail",
-                energyPoints: [20, 25, 22, 28, 20, 24, 22, 30, 25, 20],
-                bgColor: "#f5f5f5",
-                textColor: "#000",
-                headerCol: "rgba(0, 0, 0, 0.05)",
-                videoSrc: "/see-old-sailor.mp4",
-                mediaType: 'video'
-            },
-            {
-                prompt: "Veo 3.1: A multi-shot storytelling sequence of a space pioneer landing on Mars.",
-                title: "Storytelling",
-                info: "Maintains character identity across multiple shots and complex narrative arcs.",
-                energy: "Narrative",
-                energyPoints: [40, 45, 42, 50, 40, 44, 42, 55, 45, 40],
-                bgColor: "#fffaf0",
-                textColor: "#000",
-                headerCol: "rgba(251, 188, 5, 0.08)",
-                videoSrc: "/cyberpunk-car.mp4",
-                mediaType: 'video'
-            },
-            {
-                prompt: "Code a video editor panel for scrubbing many Veo clips simultaneously.",
-                title: "Creative Panels",
-                info: "Design and code pro-grade creative tools with vibe coding efficiency.",
-                energy: "Dev Tools",
-                energyPoints: [80, 85, 90, 88, 92, 95, 98, 100, 95, 98],
-                bgColor: "#000",
-                textColor: "#fff",
-                headerCol: "rgba(255, 255, 255, 0.1)",
-                codeSnippet: "const editor = new VeoSuite({\n  preview: '8k-native',\n  timeline: 'non-destructive'\n});\n\neditor.scrub('sequence_01');",
-                mediaType: 'code'
-            }
-        ],
-        benefits: [
-            { title: 'Multi-Shot Flow', desc: 'Generates cohesive sequences with seamless transitions between different shots.' },
-            { title: 'Frame Control', desc: 'Specifies first and last frames to ensure exact storyboarding control.' },
-            { title: 'True Realism', desc: 'Physically accurate lighting, fluid dynamics, and human movement.' },
-            { title: 'Synced SFX', desc: 'Native audio generation with dialogue and ambient environmental noise.' },
-            { title: '1080p Export', desc: 'Studio-ready resolution with professional color grading and high bitrates.' }
-        ],
-        spec: {
-            releaseDate: 'October 14, 2025',
-            provider: 'Google DeepMind',
-            type: 'Cinematic Video',
-            status: 'Preview',
-            speed: 4,
-            featureTiles: [
-                { title: 'Action Legend', desc: 'Unmatched performance in high-speed, dynamic cinematography.' },
-                { title: 'Identity Lock', desc: 'Keeps characters consistent through entire narrative arcs.' }
+                { title: 'SWE-Bench Champion', desc: 'The leading model for complex repository-wide software engineering and debugging tasks.' },
+                { title: 'Minimal Hallucination', desc: 'Advanced internal verification loops ensure high factual accuracy in data-intensive tasks.' }
             ]
         },
         explore: [
             { name: 'Gemini 3.1 Pro', category: 'text', provider: 'Google' },
-            { name: 'GPT-5.4', category: 'text', provider: 'OpenAI' },
-            { name: 'Claude 4 Opus', category: 'text', provider: 'Anthropic' },
-            { name: 'Sora 2 Pro', category: 'video', provider: 'OpenAI' },
+            { name: 'Nano Banana 2', category: 'image', provider: 'Google' },
             { name: 'Veo 3.1', category: 'video', provider: 'Google' },
-            { name: 'Grok 3', category: 'text', provider: 'xAI' }
-        ]
-    },
-    'veo-3': {
-        id: 'veo-3',
-        title: 'Veo 3 - Cinematic Video Generation',
-        metaDescription: 'Veo 3 redefined AI video with cinema-grade 1080p outputs and realistic lighting.',
-        description: 'Veo 3 transformed the landscape of AI video by introducing cinema-grade 1080p outputs with realistic physical lighting and fluid movement. It specializes in maintaining character identity and deep emotive expressions across long-form visual storytelling. With its deep integration into Vertex AI, Veo 3 serves as a foundational tool for professional filmmakers and creative directors seeking high-fidelity visual consistency.',
-        logo: { src: '/gemini.svg', alt: 'Gemini Logo' },
-        hero: {
-            title: 'Veo 3 \n\nCinematic AI',
-            subtitle: 'Studio-quality Video on demand',
-            footerLines: [
-                '1080p high-fidelity generation.',
-                'Exceptional instruction following for camera moves.'
-            ]
-        },
-        bubble: {
-            logoSrc: '/gemini.svg',
-            title: 'Visual Logic',
-            desc: 'Veo 3 creates consistent cinematic worlds. From dialogue to sound effects, it generates accurate and inspiring storytelling tools.'
-        },
-        models: [
-            { name: 'Veo 3', badge: 'Active', icon: '/gemini.svg' },
-            { name: 'Veo 2.5', badge: 'Legacy', icon: '/gemini.svg' }
-        ],
-        tips: [
-            {
-                prompt: "Prompt: Close up of an old sailor telling a story by a fireplace. Emotive facial expressions, warm firelight.",
-                title: "Character Consistency",
-                info: "Focus on human emotion. Veo 3 maintains character features and micro-expressions throughout the scene.",
-                energy: "Cinematic",
-                energyPoints: [20, 25, 30, 25, 35, 40, 30, 20, 15, 10],
-                bgColor: "#2e1a0b",
-                textColor: "#fff",
-                headerCol: "rgba(255, 140, 0, 0.1)",
-                videoSrc: "/see-old-sailor.mp4",
-                mediaType: 'video'
-            },
-            {
-                prompt: "Prompt: A macro shot of a single drop of water falling onto a calm violet lake. Ripples spread out in perfect concentric circles. Soft bioluminescent glow from below.",
-                title: "Creative Geometry",
-                info: "Nano Banana 2 understands spatial geometry better than any previous creative model.",
-                energy: "Creative",
-                energyPoints: [50, 80, 60, 90, 70, 85, 60, 95, 50, 90],
-                bgColor: "#fffaf0",
-                textColor: "#000",
-                headerCol: "rgba(251, 188, 5, 0.08)",
-                videoSrc: "/cyberpunk-car.mp4",
-                mediaType: 'video'
-            },
-            {
-                prompt: "Prompt: A hyper-detailed portrait of an elderly watchmaker. Individual dust motes are visible in the shaft of morning light. Brushed brass and weathered leather textures.",
-                title: "Surface Texture",
-                info: "Leading texture synthesis for difficult materials like skin, metal, and fabric.",
-                energy: "High Fidelity",
-                energyPoints: [20, 25, 22, 28, 20, 24, 22, 30, 25, 20],
-                bgColor: "#f5f5f5",
-                textColor: "#000",
-                headerCol: "rgba(0, 0, 0, 0.05)",
-                videoSrc: "/see-old-sailor.mp4",
-                mediaType: 'video'
-            },
-            {
-                prompt: "Show me a conceptual UI design for a space-travel booking app.",
-                title: "Design Intuition",
-                info: "Nano Banana can prototype layout designs with incredible aesthetic intuition.",
-                energy: "UI Design",
-                energyPoints: [80, 85, 90, 88, 92, 95, 98, 100, 95, 98],
-                bgColor: "#000",
-                textColor: "#fff",
-                headerCol: "rgba(255, 255, 255, 0.1)",
-                codeSnippet: "const UI = new DesignSystem({\n  palette: 'cosmic-dark',\n  grid: 'fibonacci-scaled'\n});\n\nUI.render('hero-section');",
-                mediaType: 'code'
-            }
-        ],
-        benefits: [
-            { title: '1-Minute Length', desc: 'Generate continuous cinema-grade video clips exceeding 60 seconds.' },
-            { title: 'Character Depth', desc: 'Highly consistent character rendering for long-form visual storytelling.' },
-            { title: 'Cinematic Lighting', desc: 'Breathtaking 4K rendering of complex light interactions and physics.' },
-            { title: 'Sound Architecture', desc: 'Native generation of dialogue, sound effects, and ambient noise.' },
-            { title: 'Vertex AI Integration', desc: 'Easily integrate video generation into professional enterprise workflows.' }
-        ],
-        spec: {
-            releaseDate: 'May 2025',
-            provider: 'Google DeepMind',
-            type: 'Video Generation',
-            status: 'Active',
-            speed: 3,
-            featureTiles: [
-                { title: 'Creative Soul', desc: 'The most artistically inclined model in the Google Frontier.' },
-                { title: 'Spatial Expert', desc: 'Deep understanding of geometry, lighting, and composition.' }
-            ]
-        },
-        explore: [
-            { name: 'Gemini 3.1 Pro', category: 'text', provider: 'Google' },
-            { name: 'GPT-5.4', category: 'text', provider: 'OpenAI' },
-            { name: 'Claude 4 Opus', category: 'text', provider: 'Anthropic' },
             { name: 'Sora 2 Pro', category: 'video', provider: 'OpenAI' },
-            { name: 'Veo 3.1', category: 'video', provider: 'Google' },
-            { name: 'Grok 3', category: 'text', provider: 'xAI' }
+            { name: 'GPT-5.4', category: 'text', provider: 'OpenAI' },
+            { name: 'DALL·E 3', category: 'image', provider: 'OpenAI' }
         ]
     }
 };

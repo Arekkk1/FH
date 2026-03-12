@@ -5,41 +5,36 @@ import { PAGES_DATA, type AIConfig } from './data';
 let currentConfig: AIConfig;
 let modelRows: HTMLElement[] = [];
 let tipsContent: any[] = [];
+let selectedProvider = 'Google';
+let currentVariantIdx = -1;
 
-// ── DOM ───────────────────────────────────────────────────────
-const modelsEl = document.getElementById('models-section')!;
-const tipsSection = document.getElementById('tips-section')!;
-const tipsHeader = document.getElementById('tips-header')!;
-const heroEl = document.getElementById('hero')!;
-const heroText = heroEl.querySelector<HTMLElement>('.hero-text')!;
+// ── DOM References ──────────────────────
+let modelsEl: HTMLElement;
+let tipsSection: HTMLElement;
+let tipsHeader: HTMLElement;
+let specSection: HTMLElement;
+let heroEl: HTMLElement;
+let heroText: HTMLElement;
+let bubbleLarge: HTMLElement;
+let bubble1: HTMLElement;
+let bubble2: HTMLElement;
+let tipFrames: HTMLElement[];
+let promptTextEl: HTMLElement;
+let infoTextEl: HTMLElement;
+let tipsBadgeEl: HTMLElement;
+let tipVideo: HTMLVideoElement;
+let chartCanvas: HTMLCanvasElement;
+let muteToggle: HTMLButtonElement;
+let benefitsSection: HTMLElement;
+let exploreSection: HTMLElement;
+let benefitsContainer: HTMLElement;
+let exploreGrid: HTMLElement;
+let floatDiv: HTMLElement;
+let heroRing: HTMLElement;
+let filterContainer: HTMLElement;
 
-// ── Bubbles ───────────────────────────────────────────────────
-const bubbleLarge = document.querySelector<HTMLElement>('.bubble-large')!;
-const bubble1 = document.querySelector<HTMLElement>('.bubble-1')!;
-const bubble2 = document.querySelector<HTMLElement>('.bubble-2')!;
-
-// ── Tips Frames ───────────────────────────────────────────────
-const tipFrames = Array.from(document.querySelectorAll<HTMLElement>('.tip-frame'));
-const promptTextEl = document.getElementById('frame-prompt-text')!;
-const infoTextEl = document.getElementById('frame-info-text')!;
-const tipsBadgeEl = tipsSection.querySelector('.badge-neutral') as HTMLElement;
-const tipVideo = document.getElementById('tip-video') as HTMLVideoElement;
-const chartCanvas = document.getElementById('tip-chart') as HTMLCanvasElement;
-const muteToggle = document.getElementById('mute-toggle') as HTMLButtonElement;
-
-// ── New Sections ──────────────────────────────────────────────
-const benefitsSection = document.getElementById('benefits-section')!;
-const exploreSection = document.getElementById('explore-section')!;
-const benefitsContainer = document.getElementById('benefits-container')!;
-const exploreGrid = document.getElementById('explore-grid')!;
-
-// Chart.js instance (from global CDN)
 declare var Chart: any;
 let chartInstance: any = null;
-
-// ── Floating logo & Ring ───────────────────────────────────────
-const floatDiv = document.getElementById('floating-logo')!;
-const heroRing = document.getElementById('hero-ring')!;
 
 // ── Metrics ───────────────────────────────────────────────────
 let VW = 0, VH = 0;
@@ -105,47 +100,43 @@ function isLightColor(color: string): boolean {
   return yiq >= 128;
 }
 
-function applyTipContent(data: any, pShift: number) {
-  (promptTextEl as HTMLElement).innerText = data.prompt;
-  (infoTextEl.querySelector('h3') as HTMLElement).innerText = data.title;
-  (infoTextEl.querySelector('p') as HTMLElement).innerText = data.info;
-  tipsBadgeEl.innerText = data.energy;
+function applyTipContent(data: any, pShift: number, variantIdx: number) {
+  if (currentVariantIdx !== variantIdx) {
+    (promptTextEl as HTMLElement).innerText = data.prompt;
+    (infoTextEl.querySelector('h3') as HTMLElement).innerText = data.title;
+    (infoTextEl.querySelector('p') as HTMLElement).innerText = data.info;
+    tipsBadgeEl.innerText = data.energy;
 
-  // Update dynamic colors
-  tipsSection.style.backgroundColor = data.bgColor;
-  tipsSection.style.setProperty('--dynamic-text', data.textColor);
+    // Update dynamic colors
+    tipsSection.style.backgroundColor = data.bgColor;
+    tipsSection.style.setProperty('--dynamic-text', data.textColor);
 
-  // Black at start of shift, then dynamic
-  tipsHeader.style.color = pShift > 0.2 ? data.headerCol : "#000";
+    // MEDIA HANDLING
+    const videoContainer = tipVideo.parentElement as HTMLElement;
 
-  // MEDIA HANDLING
-  const videoContainer = tipVideo.parentElement as HTMLElement;
+    // Clear any existing custom media (images or code)
+    videoContainer.querySelectorAll('.tip-custom-image, .tip-custom-code').forEach(el => el.remove());
 
-  // Clear any existing custom media (images or code)
-  const existingImage = videoContainer.querySelector('.tip-custom-image');
-  if (existingImage) existingImage.remove();
-  const existingCode = videoContainer.querySelector('.tip-custom-code');
-  if (existingCode) existingCode.remove();
+    if (data.mediaType === 'image' && data.imageSrc) {
+      tipVideo.style.display = 'none';
+      const img = document.createElement('img');
+      img.src = data.imageSrc;
+      img.className = 'tip-custom-image';
+      img.style.width = '100%';
+      img.style.height = '100%';
+      img.style.objectFit = 'cover';
+      videoContainer.appendChild(img);
+      tipsSection.dataset.mediaType = 'image';
+    } else if (data.mediaType === 'code') {
+      tipVideo.style.display = 'none';
+      const notebook = document.createElement('div');
+      notebook.className = 'tip-notebook tip-custom-code';
 
-  if (data.mediaType === 'image' && data.imageSrc) {
-    tipVideo.style.display = 'none';
-    const img = document.createElement('img');
-    img.src = data.imageSrc;
-    img.className = 'tip-custom-image';
-    img.style.width = '100%';
-    img.style.height = '100%';
-    img.style.objectFit = 'cover';
-    videoContainer.appendChild(img);
-    tipsSection.dataset.mediaType = 'image';
-  } else if (data.mediaType === 'code') {
-    tipVideo.style.display = 'none';
-    const notebook = document.createElement('div');
-    notebook.className = 'tip-notebook tip-custom-code';
+      const codeContent = data.codeSnippet || (data.codeFiles && data.codeFiles[0] ? data.codeFiles[0].content : '');
+      const lines = codeContent.split('\n') || [];
+      const lineNumbers = lines.map((_: string, i: number) => `<div>${i + 1}</div>`).join('');
 
-    const lines = data.codeSnippet?.split('\n') || [];
-    const lineNumbers = lines.map((_: string, i: number) => `<div>${i + 1}</div>`).join('');
-
-    notebook.innerHTML = `
+      notebook.innerHTML = `
         <div class="notebook-header">
           <div class="notebook-controls">
             <div class="nb-dot dot-red"></div>
@@ -158,23 +149,27 @@ function applyTipContent(data: any, pShift: number) {
         </div>
         <div class="notebook-body">
           <div class="notebook-gutter">${lineNumbers}</div>
-          <div class="notebook-code-container">${data.codeSnippet}</div>
+          <div class="notebook-code-container">${codeContent}</div>
         </div>
       `;
-    videoContainer.appendChild(notebook);
-    tipsSection.dataset.mediaType = 'code';
-  }
-  else {
-    // Default: Video
-    tipVideo.style.display = 'block';
-    if (tipVideo.getAttribute('src') !== data.videoSrc) {
-      tipVideo.src = data.videoSrc || "";
-      tipVideo.load();
-      tipVideo.play().catch(e => console.log("Auto-play prevented or video not ready", e));
+      videoContainer.appendChild(notebook);
+      tipsSection.dataset.mediaType = 'code';
     }
-    tipsSection.dataset.mediaType = 'video';
+    else {
+      // Default: Video
+      tipVideo.style.display = 'block';
+      if (tipVideo.getAttribute('src') !== data.videoSrc) {
+        tipVideo.src = data.videoSrc || "";
+        tipVideo.load();
+        tipVideo.play().catch(e => console.log("Auto-play prevented or video not ready", e));
+      }
+      tipsSection.dataset.mediaType = 'video';
+    }
+    currentVariantIdx = variantIdx;
   }
-
+  
+  // Black at start of shift, then dynamic
+  tipsHeader.style.color = pShift > 0.2 ? data.headerCol : "#000";
   updateChart(data.energyPoints);
 }
 
@@ -262,7 +257,7 @@ function updateChart(points: number[]) {
 }
 
 // ── Dynamic Injection ─────────────────────────────────────────
-const ICONS = {
+const EXPLORE_ICONS: Record<string, string> = {
   image: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>`,
   video: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/></svg>`,
   text: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>`,
@@ -282,15 +277,14 @@ function renderTechnicalSpecs(config: AIConfig) {
 
   // 2. Build the 2-column HTML
   contentArea.innerHTML = `
-    <div class="spec-grid-container">
-      <div class="spec-desc-column">
-        <div class="spec-info-card">
-          <p>${config.description}</p>
-        </div>
+    <div class="spec-grid-container fluid-layout">
+      <div class="spec-desc-column spec-text-only">
+        <p>${config.description}</p>
       </div>
       
       <div class="spec-table-column">
-        <div class="spec-table-container">
+        <div class="spec-right-intro"><p>${config.specIntro || ''}</p></div>
+        <div class="spec-table-container no-box">
           <table class="spec-table">
             <tbody>
               <tr><td>Release Date</td><td>${spec.releaseDate}</td></tr>
@@ -307,18 +301,65 @@ function renderTechnicalSpecs(config: AIConfig) {
   `;
 }
 
+function renderExploreFilters() {
+  if (!filterContainer) return;
+  const providers = [
+    { name: 'Google', icon: '/google-logo.svg', mono: false }, 
+    { name: 'OpenAI', icon: '/openai.svg', mono: true }, 
+    { name: 'Anthropic', icon: '/anthropic.svg', mono: true }, 
+    { name: 'xAI', icon: '/xai.svg', mono: true }, 
+    { name: 'Flux', icon: '/flux.svg', mono: true }
+  ];
+  filterContainer.innerHTML = providers.map(p => 
+    `<button class="filter-btn ${p.name === selectedProvider ? 'active' : ''}" data-provider="${p.name}" data-mono="${p.mono}">
+      <img src="${p.icon}" alt="${p.name}" />
+    </button>`
+  ).join('');
+  
+  filterContainer.querySelectorAll('.filter-btn').forEach(btn => {
+    btn.addEventListener('click', () => { 
+      selectedProvider = (btn as HTMLElement).dataset.provider!; 
+      renderExploreFilters(); 
+      updateExploreGrid(); 
+    });
+  });
+}
+
+function updateExploreGrid() {
+  if (!exploreGrid) return; 
+  exploreGrid.innerHTML = '';
+  Object.entries(PAGES_DATA).forEach(([id, page]) => {
+    if (page.spec.provider.toLowerCase().includes(selectedProvider.toLowerCase())) {
+      const card = document.createElement('div'); 
+      card.className = 'explore-card'; 
+      const cat = (page.explore && page.explore[0]) ? page.explore[0].category : 'text';
+      card.innerHTML = `<div class="category-icon">${EXPLORE_ICONS[cat] || EXPLORE_ICONS.text}</div><span class="model-name">${page.title.split(' - ')[0]}</span><span class="page-badge">View Page</span>`;
+      card.addEventListener('click', () => { 
+        window.history.pushState({}, '', `/${id}`); 
+        applyConfig(); 
+        window.scrollTo({ top: 0, behavior: 'smooth' }); 
+      });
+      exploreGrid.appendChild(card);
+    }
+  });
+}
+
 function applyConfig() {
-  const params = new URLSearchParams(window.location.search);
-  const modelId = params.get('model') || window.location.pathname.replace(/^\/|\/$/g, '') || 'gemini-3-pro';
-  const data = PAGES_DATA[modelId];
+  const pathId = window.location.pathname.replace(/^\/|\/$/g, '');
+  const modelId = pathId || 'gemini-3-pro';
+  const data = PAGES_DATA[modelId] || PAGES_DATA['gemini-3-pro'];
 
   if (data) {
     currentConfig = data;
     tipsContent = data.tips;
+    currentVariantIdx = -1;
 
     // Technical Specs (Section 5)
     renderTechnicalSpecs(data);
   }
+  
+  document.body.classList.toggle('provider-openai', currentConfig.spec.provider.toLowerCase().includes('openai'));
+
   // 1. Meta & Title
   document.title = currentConfig.title;
   const metaDesc = document.getElementById('page-meta-desc') as HTMLMetaElement;
@@ -357,37 +398,14 @@ function applyConfig() {
   `).join('');
 
   // Adjust scroll length and initial state
-  document.body.style.height = '1650vh'; // Extra breathing room
-  tipsContent = currentConfig.tips;
+  document.body.style.height = '1650vh'; 
   tipsSection.dataset.mediaType = tipsContent[0]?.mediaType || 'video';
 
-  // 6. Explore
-  exploreGrid.innerHTML = currentConfig.explore.map(m => {
-    // Generate an ID for routing from the name
-    const modelId = m.name.toLowerCase().replace(/\s+/g, '-');
-    return `
-      <div class="explore-card" data-model-id="${modelId}">
-        <div class="category-icon">${ICONS[m.category]}</div>
-        <span class="model-name">${m.name}</span>
-      </div>
-    `;
-  }).join('');
-
-  // Add click listeners for SPA routing
-  Array.from(exploreGrid.querySelectorAll('.explore-card')).forEach(card => {
-    card.addEventListener('click', () => {
-      const id = (card as HTMLElement).dataset.modelId;
-      if (id && PAGES_DATA[id]) {
-        window.history.pushState({}, '', `/${id}`);
-        applyConfig();
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-      }
-    });
-  });
+  renderExploreFilters();
+  updateExploreGrid();
 
   if (currentConfig.tips.length > 0) {
     const lastTipColor = currentConfig.tips[currentConfig.tips.length - 1].bgColor;
-    const specSection = document.getElementById('spec-section') as HTMLElement;
 
     benefitsSection.style.backgroundColor = lastTipColor;
     if (specSection) specSection.style.backgroundColor = lastTipColor;
@@ -403,14 +421,9 @@ function applyConfig() {
 
     benefitsSection.style.setProperty('--benefit-logo', `url('${currentConfig.logo.src}')`);
   }
-  // Explore Section remains black (defined in CSS or below)
+  
   exploreSection.style.backgroundColor = "#000";
-
-  // Re-collect rows
   modelRows = Array.from(document.querySelectorAll<HTMLElement>('.model-row'));
-
-  // 7. Tips Content
-  tipsContent = currentConfig.tips;
 }
 
 // ── Model List Stagger (Phase 2) ──────────────────────────────
@@ -488,6 +501,7 @@ function update(): void {
   tipsSection.classList.remove('active');
   benefitsSection.classList.remove('active');
   exploreSection.classList.remove('active');
+  if (specSection) specSection.classList.remove('active');
   tipsHeader.style.opacity = "0";
   tipsHeader.style.pointerEvents = "none";
   floatDiv.style.opacity = "1";
@@ -559,7 +573,6 @@ function update(): void {
 
   } else if (sy < 400 * (vh / 100)) {
     // PHASE 3: BLOWUP (250-400vh)
-    // 250-400: Logo expands to 100%, Large bubble expands to infinity
     const pBlow = clamp((sy - 250 * (vh / 100)) / (150 * (vh / 100)), 0, 1); // 250-400
     const pExpand = clamp(pBlow * 2, 0, 1); // 250-325: To 100%
     const pShrink = clamp((pBlow - 0.5) * 2, 0, 1); // 325-400: To 15%
@@ -573,7 +586,6 @@ function update(): void {
       logoSize = lerp(Math.max(VW, VH) * 0.85, VH * 0.15, ease(pShrink));
     }
 
-    // Adaptive Bubble Logic: start from Phase 2 final scale, grow to cover
     const BUBBLE_BASE = 650;
     const startScale = VH / BUBBLE_BASE;
     const coverScale = (Math.max(VW, VH) / BUBBLE_BASE) * 2.8;
@@ -586,14 +598,12 @@ function update(): void {
     floatDiv.style.opacity = (1 - ease(pShrink)).toString();
     floatDiv.style.zIndex = "50";
 
-    // Fade out bubble content text during expand
     const bubbleContent = bubbleLarge.querySelector('.bubble-content') as HTMLElement;
     if (bubbleContent) {
       bubbleContent.style.opacity = clamp(1 - pExpand * 2, 0, 1).toString();
     }
 
     [bubble1, bubble2].forEach(b => b.style.opacity = "0");
-    // Stage 1: Header reveal at the top (black)
     const pHeadIn = clamp((sy - 320 * (vh / 100)) / (40 * (vh / 100)), 0, 1);
     tipsHeader.style.opacity = pHeadIn.toString();
     tipsHeader.style.top = "2.5rem";
@@ -610,7 +620,6 @@ function update(): void {
     const pTips = clamp((sy - 400 * (vh / 100)) / (300 * (vh / 100)), 0, 1);
     tipsSection.classList.add('active');
 
-    // Header reveal and center
     const pShift = clamp((sy - 400 * (vh / 100)) / (60 * (vh / 100)), 0, 1);
     const currentTop = lerp(2.5 * 16, vh * 0.5, ease(pShift));
     const currentFontSize = lerp(1.8 * 16, VW * 0.12, ease(pShift));
@@ -629,9 +638,8 @@ function update(): void {
     const variantIdx = Math.min(Math.floor(pTips * 4), 3);
     const data = tipsContent[variantIdx];
 
-    applyTipContent(data, pShift);
+    applyTipContent(data, pShift, variantIdx);
 
-    // Frame reveal
     tipFrames.forEach(f => {
       f.classList.add('visible');
       f.style.transform = `scale(1) translateY(0)`;
@@ -646,7 +654,6 @@ function update(): void {
 
     floatDiv.style.opacity = "0";
 
-    // Header: Enlarge and Fade
     tipsHeader.style.top = `${vh * 0.5}px`;
     tipsHeader.style.fontSize = `${VW * 0.12}px`;
     tipsHeader.style.opacity = (1 - ease(pExit)).toString();
@@ -654,17 +661,14 @@ function update(): void {
     tipsHeader.style.letterSpacing = `${lerp(0.15, 4, pExp)}vw`;
     tipsHeader.style.zIndex = "32";
 
-    // Content stays at last variant (VARIANT 4)
-    applyTipContent(tipsContent[3], 1);
+    applyTipContent(tipsContent[3], 1, 3);
 
-    // Frames: Shrink and Slide Up
     tipFrames.forEach(f => {
       f.classList.add('visible');
       f.style.transform = `scale(${lerp(1, 0.4, ease(pExit))}) translateY(${-ease(pExit) * VH}px)`;
       f.style.opacity = (1 - ease(pExit)).toString();
     });
 
-    // Handle Benefits Section Entry (Overlap)
     const pBenEntry = clamp((sy - 650 * (vh / 100)) / (150 * (vh / 100)), 0, 1);
     benefitsSection.classList.add('active');
     benefitsSection.style.transform = `translateY(${(1 - ease(pBenEntry)) * VH}px)`;
@@ -678,8 +682,10 @@ function update(): void {
     benefitsSection.style.zIndex = "45";
 
     const bTitle = benefitsSection.querySelector('.section-title') as HTMLElement;
-    bTitle.style.transform = "scale(1)";
-    bTitle.style.opacity = "1";
+    if (bTitle) {
+      bTitle.style.transform = "scale(1)";
+      bTitle.style.opacity = "1";
+    }
 
     const cards = Array.from(benefitsContainer.children) as HTMLElement[];
     cards.forEach((card, i) => {
@@ -694,57 +700,55 @@ function update(): void {
     // PHASE 5 EXIT / PHASE 6 ENTRY (1050-1200vh)
     const pBenExit = clamp((sy - 1050 * (vh / 100)) / (150 * (vh / 100)), 0, 1);
 
-    // Benefits Exit
     benefitsSection.classList.add('active');
     benefitsSection.style.transform = `translateY(${-ease(pBenExit) * VH}px)`;
     benefitsSection.style.zIndex = "45";
 
-    // Spec Entry
-    const specSection = document.getElementById('spec-section') as HTMLElement;
-    specSection.classList.add('active');
-    specSection.style.transform = `translateY(${(1 - ease(pBenExit)) * VH}px)`;
-    specSection.style.zIndex = "46";
+    if (specSection) {
+      specSection.classList.add('active');
+      specSection.style.transform = `translateY(${(1 - ease(pBenExit)) * VH}px)`;
+      specSection.style.zIndex = "46";
+    }
 
     floatDiv.style.opacity = "0";
 
   } else if (sy < 1400 * (vh / 100)) {
     // PHASE 6: SPECS ACTIVE (1200-1400vh)
     const pSpec = clamp((sy - 1200 * (vh / 100)) / (150 * (vh / 100)), 0, 1);
-    const specSection = document.getElementById('spec-section') as HTMLElement;
-    specSection.classList.add('active');
-    specSection.style.transform = "translateY(0)";
-    specSection.style.zIndex = "46";
-    // Background is already set in applyConfig()
+    
+    if (specSection) {
+      specSection.classList.add('active');
+      specSection.style.transform = "translateY(0)";
+      specSection.style.zIndex = "46";
+      
+      const specDesc = specSection.querySelector('.spec-desc-column') as HTMLElement;
+      const specTableCol = specSection.querySelector('.spec-table-column') as HTMLElement;
 
-    // Reveal columns
-    const specDesc = specSection.querySelector('.spec-desc-column') as HTMLElement;
-    const specTableCol = specSection.querySelector('.spec-table-column') as HTMLElement;
+      if (specDesc) {
+        const dProg = clamp(pSpec * 2, 0, 1);
+        specDesc.style.opacity = dProg.toString();
+        specDesc.style.transform = `translateX(${(1 - ease(dProg)) * -50}px)`;
+      }
 
-    if (specDesc) {
-      const dProg = clamp(pSpec * 2, 0, 1);
-      specDesc.style.opacity = dProg.toString();
-      specDesc.style.transform = `translateX(${(1 - ease(dProg)) * -50}px)`;
+      if (specTableCol) {
+        const tProg = clamp((pSpec - 0.2) * 2, 0, 1);
+        specTableCol.style.opacity = tProg.toString();
+        specTableCol.style.transform = `translateX(${(1 - ease(tProg)) * 50}px)`;
+      }
     }
 
-    if (specTableCol) {
-      const tProg = clamp((pSpec - 0.2) * 2, 0, 1);
-      specTableCol.style.opacity = tProg.toString();
-      specTableCol.style.transform = `translateX(${(1 - ease(tProg)) * 50}px)`;
-    }
-
-    // Explicitly hide logo
     floatDiv.style.opacity = "0";
     floatDiv.style.pointerEvents = "none";
 
   } else if (sy < 1550 * (vh / 100)) {
     // PHASE 6 EXIT / PHASE 7 ENTRY (1400-1550vh)
     const pSpecExit = clamp((sy - 1400 * (vh / 100)) / (150 * (vh / 100)), 0, 1);
-    const specSection = document.getElementById('spec-section') as HTMLElement;
-    specSection.classList.add('active');
-    specSection.style.transform = `translateY(${-ease(pSpecExit) * VH}px)`;
-    specSection.style.zIndex = "46";
+    if (specSection) {
+      specSection.classList.add('active');
+      specSection.style.transform = `translateY(${-ease(pSpecExit) * VH}px)`;
+      specSection.style.zIndex = "46";
+    }
 
-    // Explore Entry
     exploreSection.classList.add('active');
     exploreSection.style.transform = `translateY(${(1 - ease(pSpecExit)) * VH}px)`;
     exploreSection.style.zIndex = "47";
@@ -756,13 +760,12 @@ function update(): void {
     exploreSection.style.transform = "translateY(0)";
     exploreSection.style.zIndex = "47";
 
-    // Grid stagger reveal
     const tiles = Array.from(exploreGrid.children) as HTMLElement[];
     tiles.forEach((tile, i) => {
       const start = i * 0.05;
       const prog = clamp((pExp - start) / 0.2, 0, 1);
       if (prog > 0) tile.classList.add('visible');
-      else tile.classList.remove('visible'); // Allow for back-scrolling
+      else tile.classList.remove('visible'); 
     });
 
     floatDiv.style.opacity = "0";
@@ -778,7 +781,6 @@ function update(): void {
   if (sy < 400 * (vh / 100)) {
     tipsSection.classList.remove('active');
     benefitsSection.classList.remove('active');
-    const specSection = document.getElementById('spec-section');
     if (specSection) specSection.classList.remove('active');
     exploreSection.classList.remove('active');
   }
@@ -796,6 +798,30 @@ function initInteractivity() {
 
 // ── Init ──────────────────────────────────────────────────────
 function init(): void {
+  modelsEl = document.getElementById('models-section')!;
+  tipsSection = document.getElementById('tips-section')!;
+  tipsHeader = document.getElementById('tips-header')!;
+  specSection = document.getElementById('spec-section')!;
+  heroEl = document.getElementById('hero')!;
+  heroText = heroEl.querySelector<HTMLElement>('.hero-text')!;
+  bubbleLarge = document.querySelector<HTMLElement>('.bubble-large')!;
+  bubble1 = document.querySelector<HTMLElement>('.bubble-1')!;
+  bubble2 = document.querySelector<HTMLElement>('.bubble-2')!;
+  tipFrames = Array.from(document.querySelectorAll<HTMLElement>('.tip-frame'));
+  promptTextEl = document.getElementById('frame-prompt-text')!;
+  infoTextEl = document.getElementById('frame-info-text')!;
+  tipsBadgeEl = tipsSection.querySelector('.badge-neutral') as HTMLElement;
+  tipVideo = document.getElementById('tip-video') as HTMLVideoElement;
+  chartCanvas = document.getElementById('tip-chart') as HTMLCanvasElement;
+  muteToggle = document.getElementById('mute-toggle') as HTMLButtonElement;
+  benefitsSection = document.getElementById('benefits-section')!;
+  exploreSection = document.getElementById('explore-section')!;
+  benefitsContainer = document.getElementById('benefits-container')!;
+  exploreGrid = document.getElementById('explore-grid')!;
+  floatDiv = document.getElementById('floating-logo')!;
+  heroRing = document.getElementById('hero-ring')!;
+  filterContainer = document.getElementById('explore-filters')!;
+
   applyConfig();
   recalc();
   initChart();
