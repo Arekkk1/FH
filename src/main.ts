@@ -107,9 +107,15 @@ function applyTipContent(data: any, pShift: number, variantIdx: number) {
     (infoTextEl.querySelector('p') as HTMLElement).innerText = data.info;
     tipsBadgeEl.innerText = data.energy;
 
-    // Update dynamic colors
-    tipsSection.style.backgroundColor = data.bgColor;
+    // First tip always white background
+    tipsSection.style.backgroundColor = variantIdx === 0 ? "#ffffff" : data.bgColor;
     tipsSection.style.setProperty('--dynamic-text', data.textColor);
+
+    // Apply color to all frames for contrast
+    tipFrames.forEach(frame => {
+      frame.style.color = data.textColor;
+      frame.style.borderColor = `rgba(${isLightColor(data.bgColor) ? '0,0,0' : '255,255,255'}, 0.1)`;
+    });
 
     // MEDIA HANDLING
     const videoContainer = tipVideo.parentElement as HTMLElement;
@@ -308,7 +314,9 @@ function renderExploreFilters() {
     { name: 'OpenAI', icon: '/openai.svg', mono: true }, 
     { name: 'Anthropic', icon: '/anthropic.svg', mono: true }, 
     { name: 'xAI', icon: '/xai.svg', mono: true }, 
-    { name: 'Flux', icon: '/flux.svg', mono: true }
+    { name: 'Flux', icon: '/flux.svg', mono: true },
+    { name: 'Bytedance', icon: '/bytedance-color.svg', mono: false },
+    { name: 'Alibaba', icon: '/alibaba.svg', mono: false }
   ];
   filterContainer.innerHTML = providers.map(p => 
     `<button class="filter-btn ${p.name === selectedProvider ? 'active' : ''}" data-provider="${p.name}" data-mono="${p.mono}">
@@ -321,6 +329,8 @@ function renderExploreFilters() {
       selectedProvider = (btn as HTMLElement).dataset.provider!; 
       renderExploreFilters(); 
       updateExploreGrid(); 
+      // Refresh animation for new items
+      requestAnimationFrame(update);
     });
   });
 }
@@ -328,17 +338,46 @@ function renderExploreFilters() {
 function updateExploreGrid() {
   if (!exploreGrid) return; 
   exploreGrid.innerHTML = '';
-  Object.entries(PAGES_DATA).forEach(([id, page]) => {
-    if (page.spec.provider.toLowerCase().includes(selectedProvider.toLowerCase())) {
+  
+  // 1. Collect all unique models from all explore arrays in data.ts
+  const allModels: Record<string, any> = {};
+  
+  Object.values(PAGES_DATA).forEach(page => {
+    if (page.explore) {
+      page.explore.forEach(m => {
+        if (!allModels[m.name]) {
+          allModels[m.name] = m;
+        }
+      });
+    }
+  });
+
+  // 2. Filter and render
+  Object.values(allModels).forEach((m) => {
+    if (m.provider.toLowerCase().includes(selectedProvider.toLowerCase())) {
       const card = document.createElement('div'); 
       card.className = 'explore-card'; 
-      const cat = (page.explore && page.explore[0]) ? page.explore[0].category : 'text';
-      card.innerHTML = `<div class="category-icon">${EXPLORE_ICONS[cat] || EXPLORE_ICONS.text}</div><span class="model-name">${page.title.split(' - ')[0]}</span><span class="page-badge">View Page</span>`;
-      card.addEventListener('click', () => { 
-        window.history.pushState({}, '', `/${id}`); 
-        applyConfig(); 
-        window.scrollTo({ top: 0, behavior: 'smooth' }); 
-      });
+      // Check if this model has a full page in our system
+      const hasPage = Object.keys(PAGES_DATA).some(id => 
+        PAGES_DATA[id].title.toLowerCase().startsWith(m.name.toLowerCase())
+      );
+      
+      card.innerHTML = `
+        <div class="category-icon">${EXPLORE_ICONS[m.category] || EXPLORE_ICONS.text}</div>
+        <span class="model-name">${m.name}</span>
+        <span class="page-badge">${hasPage ? 'View Page' : 'Coming Soon'}</span>
+      `;
+      
+      if (hasPage) {
+        card.addEventListener('click', () => { 
+          const id = Object.keys(PAGES_DATA).find(k => PAGES_DATA[k].title.toLowerCase().startsWith(m.name.toLowerCase()));
+          if (id) {
+            window.history.pushState({}, '', `/${id}`); 
+            applyConfig(); 
+            window.scrollTo({ top: 0, behavior: 'smooth' }); 
+          }
+        });
+      }
       exploreGrid.appendChild(card);
     }
   });
@@ -397,8 +436,8 @@ function applyConfig() {
     </div>
   `).join('');
 
-  // Adjust scroll length and initial state
-  document.body.style.height = '1650vh'; 
+  // Adjust scroll length - EXTRA BREATHING ROOM FOR SECTION 6
+  document.body.style.height = '1850vh'; 
   tipsSection.dataset.mediaType = tipsContent[0]?.mediaType || 'video';
 
   renderExploreFilters();
@@ -721,19 +760,25 @@ function update(): void {
       specSection.style.transform = "translateY(0)";
       specSection.style.zIndex = "46";
       
+      const sTitle = specSection.querySelector('.section-title') as HTMLElement;
+      if (sTitle) {
+        sTitle.style.opacity = clamp(pSpec * 3, 0, 1).toString();
+        sTitle.style.transform = `translateY(${(1 - ease(clamp(pSpec * 3, 0, 1))) * 40}px)`;
+      }
+
       const specDesc = specSection.querySelector('.spec-desc-column') as HTMLElement;
       const specTableCol = specSection.querySelector('.spec-table-column') as HTMLElement;
 
       if (specDesc) {
-        const dProg = clamp(pSpec * 2, 0, 1);
+        const dProg = clamp((pSpec - 0.2) * 2, 0, 1);
         specDesc.style.opacity = dProg.toString();
-        specDesc.style.transform = `translateX(${(1 - ease(dProg)) * -50}px)`;
+        specDesc.style.transform = `translateY(${(1 - ease(dProg)) * 30}px)`;
       }
 
       if (specTableCol) {
-        const tProg = clamp((pSpec - 0.2) * 2, 0, 1);
+        const tProg = clamp((pSpec - 0.3) * 2, 0, 1);
         specTableCol.style.opacity = tProg.toString();
-        specTableCol.style.transform = `translateX(${(1 - ease(tProg)) * 50}px)`;
+        specTableCol.style.transform = `translateY(${(1 - ease(tProg)) * 30}px)`;
       }
     }
 
@@ -752,6 +797,8 @@ function update(): void {
     exploreSection.classList.add('active');
     exploreSection.style.transform = `translateY(${(1 - ease(pSpecExit)) * VH}px)`;
     exploreSection.style.zIndex = "47";
+    floatDiv.style.opacity = "0";
+    floatDiv.style.display = "none";
 
   } else {
     // PHASE 7: EXPLORE ACTIVE (1550vh+)
@@ -759,16 +806,34 @@ function update(): void {
     exploreSection.classList.add('active');
     exploreSection.style.transform = "translateY(0)";
     exploreSection.style.zIndex = "47";
+    floatDiv.style.opacity = "0";
+    floatDiv.style.display = "none";
+
+    const eTitle = exploreSection.querySelector('.section-title') as HTMLElement;
+    const eFilters = exploreSection.querySelector('.explore-filters') as HTMLElement;
+    
+    if (eTitle) {
+      eTitle.style.opacity = clamp(pExp * 3, 0, 1).toString();
+      eTitle.style.transform = `translateY(${(1 - ease(clamp(pExp * 3, 0, 1))) * 40}px)`;
+    }
+    if (eFilters) {
+      eFilters.style.opacity = clamp((pExp - 0.1) * 3, 0, 1).toString();
+      eFilters.style.transform = `translateY(${(1 - ease(clamp((pExp - 0.1) * 3, 0, 1))) * 20}px)`;
+    }
 
     const tiles = Array.from(exploreGrid.children) as HTMLElement[];
     tiles.forEach((tile, i) => {
-      const start = i * 0.05;
+      // Cap the stagger delay so that even with many items, all become visible
+      const start = Math.min(i * 0.05, 0.4) + 0.1;
       const prog = clamp((pExp - start) / 0.2, 0, 1);
-      if (prog > 0) tile.classList.add('visible');
-      else tile.classList.remove('visible'); 
+      if (prog > 0) {
+        tile.classList.add('visible');
+        tile.style.transform = `translateY(${(1 - ease(prog)) * 20}px)`;
+      } else {
+        tile.classList.remove('visible'); 
+      }
     });
 
-    floatDiv.style.opacity = "0";
     bubbleLarge.style.opacity = "0";
   }
 
@@ -777,6 +842,11 @@ function update(): void {
   floatDiv.style.height = `${logoSize}px`;
   floatDiv.style.left = `${logoCX - logoSize / 2}px`;
   floatDiv.style.top = `${logoCY - logoSize / 2}px`;
+
+  // Reset display if we scroll back up from Phase 7
+  if (sy < 1400 * (vh / 100)) {
+    floatDiv.style.display = "block";
+  }
 
   if (sy < 400 * (vh / 100)) {
     tipsSection.classList.remove('active');

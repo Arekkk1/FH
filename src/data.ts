@@ -104,7 +104,7 @@ export const PAGES_DATA: Record<string, AIConfig> = {
                 info: "Nano Banana 2 excels at generating accurate, legible text and complex data visualizations. It can turn simple notes into professional-grade infographics with perfect layout logic and clear technical rendering.",
                 energy: "Flash Logic",
                 energyPoints: [80, 85, 90, 95, 100, 95, 90, 85, 80, 75],
-                bgColor: "#f8f9fa",
+                bgColor: "#ffffff",
                 textColor: "#000",
                 headerCol: "rgba(66, 133, 244, 0.05)",
                 imageSrc: "/gemini.svg", // Placeholder, ideally use real image if available
@@ -160,7 +160,9 @@ export const PAGES_DATA: Record<string, AIConfig> = {
             { name: 'Nano Banana 2', category: 'image', provider: 'Google' },
             { name: 'Veo 3.1', category: 'video', provider: 'Google' },
             { name: 'Gemini 3.1 Pro', category: 'text', provider: 'Google' },
-            { name: 'GPT Image 1.5', category: 'image', provider: 'OpenAI' }
+            { name: 'GPT Image 1.5', category: 'image', provider: 'OpenAI' },
+            { name: 'Jimeng', category: 'video', provider: 'Bytedance' },
+            { name: 'Qwen 2.5', category: 'text', provider: 'Alibaba' }
         ]
     },
     'veo-3-1': {
@@ -278,10 +280,79 @@ export const PAGES_DATA: Record<string, AIConfig> = {
             { name: 'Nano Banana 2', category: 'image', provider: 'Google' },
             { name: 'Gemini 3.1 Pro', category: 'text', provider: 'Google' },
             { name: 'Sora 2 Pro', category: 'video', provider: 'OpenAI' }
-        ]
-    },
-    'sora-2': {
-        id: 'sora-2',
+            ]
+            },
+            'claude-3-5-sonnet': {
+            id: 'claude-3-5-sonnet',
+            title: 'Claude 3.5 Sonnet - Anthropic Frontier Intelligence',
+            metaDescription: 'Experience Claude 3.5 Sonnet by Anthropic. High-level reasoning, coding expertise, and artifact-based collaboration.',
+            canonical: 'https://fotohub.app/claude-3-5-sonnet',
+            description: 'Claude 3.5 Sonnet sets a new industry benchmark for graduate-level reasoning, undergraduate-level knowledge, and coding proficiency. It operates at twice the speed of Claude 3 Opus, making it ideal for complex tasks like contextual customer support and multi-step workflow orchestration.',
+            specIntro: 'Built on Anthropic\'s latest frontier architecture, Claude 3.5 Sonnet excels at nuanced instruction following and technical documentation analysis. It introduces the Artifacts UI for real-time code and design collaboration.',
+            logo: { src: '/anthropic.svg', alt: 'Anthropic Logo' },
+            hero: { title: 'Claude 3.5 \n\nSonnet', subtitle: 'Advanced Reasoning & Artifacts', footerLines: ['Anthropic\'s most intelligent and capable model.', 'New standards for coding and visual reasoning.'] },
+            bubble: { logoSrc: '/claude-color.svg', title: 'Human-Centric AI', desc: 'Claude 3.5 Sonnet is designed to be a collaborative partner, excelling at complex reasoning and high-fidelity content generation while maintaining safety and factual accuracy.' },
+            models: [{ name: 'Claude 3.5 Sonnet', badge: 'Frontier', icon: '/anthropic.svg' }, { name: 'Claude 3 Opus', badge: 'Legacy', icon: '/anthropic.svg' }],
+            tips: [{
+            prompt: "Write a high-performance Rust library for concurrent data processing.",
+            title: "Expert Coding",
+            info: "Claude 3.5 Sonnet is a leader in SWE-bench, capable of solving complex architectural challenges and writing production-ready code.",
+            energy: "High Logic",
+            energyPoints: [90, 95, 100, 98, 92, 94, 96, 98, 100, 95],
+            bgColor: "#f9f7f2", textColor: "#000", headerCol: "rgba(0,0,0,0.05)", mediaType: 'code', codeSnippet: "// Rust implementation..."
+            }],
+            benefits: [{ title: 'Advanced Reasoning', desc: 'Superior performance on complex tasks requiring deep logical analysis and graduate-level knowledge.' }, { title: 'Artifacts Interface', desc: 'A new way to interact with AI, allowing for side-by-side code execution and design previews.' }],
+            spec: { releaseDate: 'June 2024', provider: 'Anthropic', type: 'Large Language Model', status: 'Active', speed: 5, featureTiles: [{ title: 'Coding Expert', desc: 'The most capable model for autonomous software engineering and debugging.' }, { title: 'Visual Reasoning', desc: 'State-of-the-art understanding of charts, graphs, and technical drawings.' }] },
+            explore: [{ name: 'Claude 3.5 Sonnet', category: 'text', provider: 'Anthropic' }, { name: 'GPT-5.4', category: 'text', provider: 'OpenAI' }]
+            },
+            'grok-2': {
+            id: 'grok-2',
+            title: 'Grok-2 - xAI Real-time Intelligence',
+            metaDescription: 'Discover Grok-2 by xAI. Real-time information, uncensored intelligence, and Flux-powered image generation.',
+            canonical: 'https://fotohub.app/grok-2',
+            description: 'Grok-2 is the latest frontier model from xAI, integrated directly into the X platform for real-time world knowledge. It features enhanced reasoning and a new image generation engine powered by Flux.',
+            specIntro: 'Grok-2 is designed for high-throughput intelligence, utilizing real-time data from the X platform to provide up-to-the-minute insights on current events and global trends.',
+            logo: { src: '/xai.svg', alt: 'xAI Logo' },
+            hero: { title: 'Grok-2 \n\nReal-time', subtitle: 'Uncensored Knowledge & Real-time Data', footerLines: ['Powered by xAI\'s frontier research.', 'Integrated with Flux for stunning imagery.'] },
+            bubble: { logoSrc: '/grok.svg', title: 'Total Awareness', desc: 'Grok-2 understands the world as it happens, processing billions of signals from the X platform to provide a unique, real-time perspective on global events.' },
+            models: [{ name: 'Grok-2', badge: 'Frontier', icon: '/xai.svg' }, { name: 'Grok-2 Mini', badge: 'Fast', icon: '/xai.svg' }],
+            tips: [{
+            prompt: "A futuristic sports car drifting through a cyberpunk version of Mars, extreme detail.",
+            title: "Flux-Powered Imagery",
+            info: "Grok-2 integrates Flux technology for state-of-the-art image synthesis with incredible prompt adherence and realism.",
+            energy: "Max Flux",
+            energyPoints: [70, 80, 90, 100, 95, 85, 75, 65, 55, 45],
+            bgColor: "#000", textColor: "#fff", headerCol: "rgba(255,255,255,0.1)", imageSrc: "/flux.svg", mediaType: 'image'
+            }],
+            benefits: [{ title: 'Real-time Search', desc: 'Access to the global conversation on X for up-to-the-minute factual accuracy.' }, { title: 'Unfiltered Logic', desc: 'Designed to answer difficult questions with more freedom and less bias.' }],
+            spec: { releaseDate: 'August 2024', provider: 'xAI', type: 'Multimodal LLM', status: 'Active', speed: 5, featureTiles: [{ title: 'X Integration', desc: 'Native access to real-time global news and trends.' }, { title: 'Flux Engine', desc: 'High-fidelity image generation integrated directly into the chat.' }] },
+            explore: [{ name: 'Grok-2', category: 'text', provider: 'xAI' }, { name: 'Flux.1', category: 'image', provider: 'Flux' }]
+            },
+            'flux-1-pro': {
+            id: 'flux-1-pro',
+            title: 'Flux.1 Pro - Black Forest Labs SOTA Image Generation',
+            metaDescription: 'Explore Flux.1 Pro, the new state-of-the-art in AI image generation. Unmatched text rendering and subject detail.',
+            canonical: 'https://fotohub.app/flux-1-pro',
+            description: 'Flux.1 Pro is the flagship image generation model from Black Forest Labs. It defines the new state-of-the-art in visual synthesis, offering incredible detail, perfect text rendering, and complex composition control.',
+            specIntro: 'Based on a massive flow-matching architecture, Flux.1 Pro achieves unprecedented fidelity in human anatomy and typographic accuracy in generative media.',
+            logo: { src: '/flux.svg', alt: 'Flux Logo' },
+            hero: { title: 'Flux.1 \n\nPro SOTA', subtitle: 'The New Standard in Image Synthesis', footerLines: ['Developed by the original creators of Stable Diffusion.', 'Unmatched typographic and anatomical precision.'] },
+            bubble: { logoSrc: '/flux.svg', title: 'Visual Frontier', desc: 'Flux.1 Pro is the most capable image model currently available, excelling at rendering human forms and complex text without distortions.' },
+            models: [{ name: 'Flux.1 Pro', badge: 'Flagship', icon: '/flux.svg' }, { name: 'Flux.1 Dev', badge: 'Open', icon: '/flux.svg' }],
+            tips: [{
+            prompt: "A neon sign that says 'PHOTOREAL' in a rainy Tokyo street, cinematic lighting.",
+            title: "Perfect Typography",
+            info: "Flux.1 Pro is the world leader in rendering accurate, stylized text within complex environments.",
+            energy: "Visual Max",
+            energyPoints: [80, 90, 100, 95, 85, 75, 65, 55, 45, 35],
+            bgColor: "#ffffff", textColor: "#000", headerCol: "rgba(0,0,0,0.05)", imageSrc: "/flux.svg", mediaType: 'image'
+            }],
+            benefits: [{ title: 'Typographic Mastery', desc: 'The first model to consistently render complex and dense text with zero errors.' }, { title: 'Anatomical Precision', desc: 'Stunning realism in human forms, hands, and facial expressions.' }],
+            spec: { releaseDate: 'August 2024', provider: 'Flux', type: 'Flow-matching Image Model', status: 'Active', speed: 5, featureTiles: [{ title: 'Text Leader', desc: 'Unmatched performance in generating legible and stylized text.' }, { title: 'Detail Engine', desc: 'Ultra-high resolution and detail in complex compositions.' }] },
+            explore: [{ name: 'Flux.1 Pro', category: 'image', provider: 'Flux' }, { name: 'Grok-2', category: 'text', provider: 'xAI' }]
+        },
+        'sora-2': {
+            id: 'sora-2',
         title: 'Sora 2 - OpenAI Cinematic World Simulator & AI Video Generator',
         metaDescription: 'Discover Sora 2 by OpenAI, the most advanced AI video generator. Featuring synchronized audio, realistic physics, and the revolutionary Cameo feature for cinematic world simulation.',
         canonical: 'https://fotohub.app/sora-2',
@@ -395,7 +466,8 @@ export const PAGES_DATA: Record<string, AIConfig> = {
             { name: 'Sora 2 Pro', category: 'video', provider: 'OpenAI' },
             { name: 'GPT-5.4', category: 'text', provider: 'OpenAI' },
             { name: 'Veo 3.1', category: 'video', provider: 'Google' },
-            { name: 'DALL·E 3', category: 'image', provider: 'OpenAI' }
+            { name: 'DALL·E 3', category: 'image', provider: 'OpenAI' },
+            { name: 'Kling AI', category: 'video', provider: 'Kling' }
         ]
     },
     'gpt-image-1.5': {
